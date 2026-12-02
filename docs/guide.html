@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カンバセーションハブ教科書</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work（社内向けの学習資料）
+   IDEA 書籍の1章のように、ハンズオンの流れを節ごとに図解する
+   PICTURE 4つの層の流れ図と「いまここ」の印
+   COLOUR 白地・黒文字・濃紺と青
+   TYPE Noto Sans JP 900 + 400
+   LAYOUT 見出し→全体図→要点3つ、以下は節ごとに図と本文 */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--sub:#4a4f5c;--blue:#1d5bd8;--deep:#0b2f7a;--pale:#eef4ff;--line:#d5def0;--soft:#f6f8fc;--gray:#a9b0bd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.25;margin:0 0 14px;text-wrap:balance;font-weight:900}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.35;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 12px}
+.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#fff;background:var(--blue);border-radius:8px;padding:2px 12px;margin-bottom:12px}
+.lead{font-size:17px;color:var(--sub);max-width:46em}
+.hero{background:linear-gradient(180deg,var(--pale),#fff)}
+.fig{margin:22px 0;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--sub);margin-top:8px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:#fff}
+nav.scroll a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--deep);text-decoration:none;font-size:14px;font-weight:500}
+nav.scroll a:hover{background:var(--pale)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.chap{border-top:1px solid var(--line)}
+.no{display:inline-block;font-weight:700;color:#fff;background:var(--blue);border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.one{font-size:19px;font-weight:700;color:var(--deep);margin:4px 0 16px}
+.key{display:grid;gap:10px;margin-top:18px}
+.key div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.key b{color:#fff;background:var(--blue);border-radius:50%;width:2em;height:2em;display:grid;place-items:center;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.card h4{margin:0 0 6px;font-size:16px;color:var(--blue)}
+.card p,.card li{font-size:15px}.card p:last-child{margin:0}
+.card.dark{background:var(--deep);color:#fff;border-color:var(--deep)}.card.dark h4{color:#9cc0ff}
+.card.warn{background:#fffaf3;border-color:#f3d6ad}.card.warn h4{color:#8a4b00}
+ul,ol{margin:0;padding-left:1.3em}li{margin:4px 0}
+.ans{border-left:4px solid var(--blue);padding:6px 0 6px 16px;margin:16px 0;font-size:17px;font-weight:700;color:var(--deep)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px;vertical-align:2px}
+.tv{background:#fff4e5;color:#8a4b00;border:1px solid #f3d6ad}
+.tb{background:var(--pale);color:var(--deep);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--pale);color:var(--deep)}
+td:first-child{font-weight:700}
+.src{font-size:13px;color:var(--sub);margin-top:28px}
+@media(max-width:760px){.grid3{grid-template-columns:1fr}}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:700;color:var(--sub)}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+/* 追加：コード表示 */
+pre{background:#0b1433;color:#e6ecff;border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.65 Menlo,Consolas,monospace}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+pre code{background:none;border:0;padding:0;color:inherit}
+.tw{overflow-x:auto}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<header class="band hero"><div class="wrap">
+<span class="eyebrow">ハンズオン記録｜カンバセーションハブ構築（2026-12-02 時点）</span>
+<h1>議事録は「原本」と「索引」に分けて持つ<br>あとから何度でも検索できる会話の倉庫</h1>
+<p class="lead">PLAUD で録音したリアルMTGの議事録を手元のデータベースにため、Claude Code から「前回何を話した？」と聞けるようにする取り組みです。ここまでに、PLAUD から11件の会議を集め、検索用に整える仕組みを作りました。</p>
+<div class="fig"><svg viewBox="0 0 920 300" role="img" aria-label="集める・整える・索引を作る・AIから引くの4層と、現在地">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" fill="#111">
+<rect x="10" y="70" width="190" height="130" rx="14" fill="#0b2f7a"/>
+<text x="105" y="102" fill="#9cc0ff" text-anchor="middle" font-size="13" font-weight="700">LAYER 1 集める</text>
+<text x="105" y="134" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">PLAUD 11件</text>
+<text x="105" y="162" fill="#fff" text-anchor="middle" font-size="13">inbox/plaud/</text>
+<text x="105" y="184" fill="#cfe0ff" text-anchor="middle" font-size="13">原本 JSON</text>
+<rect x="245" y="70" width="190" height="130" rx="14" fill="#0b2f7a"/>
+<text x="340" y="102" fill="#9cc0ff" text-anchor="middle" font-size="13" font-weight="700">LAYER 2 整える</text>
+<text x="340" y="134" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">1,014断片</text>
+<text x="340" y="162" fill="#fff" text-anchor="middle" font-size="13">ingest.py</text>
+<text x="340" y="184" fill="#cfe0ff" text-anchor="middle" font-size="13">600字ごとに分割</text>
+<rect x="480" y="70" width="190" height="130" rx="14" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="575" y="102" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">LAYER 3 索引を作る</text>
+<text x="575" y="134" fill="#0b2f7a" text-anchor="middle" font-size="18" font-weight="700">hub.db</text>
+<text x="575" y="162" fill="#0b2f7a" text-anchor="middle" font-size="13">キーワード＋ベクトル</text>
+<text x="575" y="184" fill="#4a4f5c" text-anchor="middle" font-size="13">（実行待ち）</text>
+<rect x="715" y="70" width="195" height="130" rx="14" fill="#f6f8fc" stroke="#a9b0bd" stroke-width="2"/>
+<text x="812" y="102" fill="#4a4f5c" text-anchor="middle" font-size="13" font-weight="700">LAYER 4 AIから引く</text>
+<text x="812" y="134" fill="#4a4f5c" text-anchor="middle" font-size="18" font-weight="700">server.py</text>
+<text x="812" y="162" fill="#4a4f5c" text-anchor="middle" font-size="13">Claude Code に接続</text>
+<text x="812" y="184" fill="#4a4f5c" text-anchor="middle" font-size="13">（Step 2）</text>
+<path d="M202 135H240" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M437 135H475" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah)"/>
+<path d="M672 135H710" stroke="#a9b0bd" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M455 228V214" stroke="#d97a00" stroke-width="2"/>
+<rect x="370" y="228" width="170" height="34" rx="17" fill="#fff4e5" stroke="#f3d6ad"/>
+<text x="455" y="250" fill="#8a4b00" text-anchor="middle" font-size="14" font-weight="700">いまここ（Step 1）</text>
+<text x="105" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 完了</text>
+<text x="340" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 仕組み完成</text>
+<text x="575" y="40" fill="#8a4b00" text-anchor="middle" font-size="13" font-weight="700">APIキー待ち</text>
+<text x="812" y="40" fill="#4a4f5c" text-anchor="middle" font-size="13" font-weight="700">未着手</text>
+</g></svg><div class="cap">カンバセーションハブの4つの層と進み具合。濃紺は完了、点線はコード完成・実行待ち、グレーは未着手。</div></div>
+<div class="key">
+<div><b>1</b><span><strong>原本は書き換えず保管し、索引はいつでも作り直す。</strong>分割の長さや埋め込みモデルを変えても、原本から入れ直せば済みます。</span></div>
+<div><b>2</b><span><strong>JSONそのものではなく「断片」をベクトル化する。</strong>会議を600字前後に切り、1枚ずつ「意味の住所」を付けます。</span></div>
+<div><b>3</b><span><strong>残りは APIキーを入れて取り込みを実行するだけ。</strong>11件・1,014断片が検索できる状態になります。</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="章リンク"><a href="#s1">1 全体像</a><a href="#s2">2 環境準備</a><a href="#s3">3 PLAUDから収集</a><a href="#s4">4 分割とベクトル化</a><a href="#s5">5 設計の判断</a><a href="#s6">6 現在地と次の手順</a><a href="#s7">7 よくある疑問</a></nav>
+
+<section id="s1" class="band chap"><div class="wrap">
+<span class="no">1</span><h2>何を作っているのか</h2><p class="one">会話を「あとから検索できる資産」に変える仕組みです。</p>
+<p>会食やMTGで出た話は、翌日には細部を忘れがちです。カンバセーションハブは、議事録を手元のデータベースにため、Claude Code が過去の会話を探して答えられるようにします。答えには必ず日付と出所を添え、記録に無いことは「記録がありません」と返します。</p>
+<div class="fig"><svg viewBox="0 0 920 200" role="img" aria-label="質問から回答までの流れ">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="50" width="250" height="100" rx="14" fill="#eef4ff" stroke="#d5def0"/>
+<text x="135" y="88" fill="#0b2f7a" font-weight="700">質問</text>
+<text x="135" y="118" fill="#111">「〇〇さんと前回何を話した？」</text>
+<rect x="335" y="50" width="250" height="100" rx="14" fill="#0b2f7a"/>
+<text x="460" y="88" fill="#fff" font-weight="700">ハブを検索</text>
+<text x="460" y="118" fill="#cfe0ff">キーワード＋意味で探す</text>
+<rect x="660" y="50" width="250" height="100" rx="14" fill="#eef4ff" stroke="#d5def0"/>
+<text x="785" y="88" fill="#0b2f7a" font-weight="700">回答</text>
+<text x="785" y="118" fill="#111">日付・出所つきで要点を返す</text>
+<path d="M262 100H330" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah2)"/>
+<path d="M587 100H655" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah2)"/>
+</g></svg><div class="cap">完成時の使い方のイメージ（Step 2 以降で実現）。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>MCP</td><td>AIに外部の道具をつなぐ共通規格。PLAUD から取ってくる道具と、ハブを検索する道具（これから作る）の2つで使う</td></tr>
+<tr><td>原本（inbox）</td><td>取得したままのデータ。消さない・書き換えない</td></tr>
+<tr><td>断片（chunk）</td><td>長い会話を600字前後に切ったもの。検索はこの単位</td></tr>
+<tr><td>ベクトル化</td><td>文章を「意味を表す数値の列」（1024個）に変えること。意味が近いほど数値も近い</td></tr>
+<tr><td>FTS5（trigram）</td><td>SQLite の全文検索の機能。日本語を3文字単位で拾う</td></tr>
+<tr><td>RRF</td><td>キーワード検索と意味検索の結果を、点数ではなく順位で合成する方法（k=60）</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="s2" class="band chap"><div class="wrap">
+<span class="no">2</span><h2>環境準備（Step 0）</h2><p class="one">仕様書・フォルダ・設定ファイルを先に整えました。</p>
+<p>会食ノート（ai-kaishoku-20261124.html）の内容を <code>README.md</code> に仕様書としてまとめ、ハンズオン形式で Step 0〜5 を進める方針を決めました。そのうえで、空のプログラムファイルと設定ファイル、Python の仮想環境を用意しました。ベクトル化の方式は「A：Voyage AI（外部API）」に決めています。</p>
+<div class="fig"><pre><code>conversation-hub-sample/
+├─ inbox/                原本置き場（消さない・書き換えない）※git管理外
+│   ├─ plaud/            PLAUDの録音（文字起こし＋AI要約）
+│   ├─ transcripts/      その他の録音の文字起こし
+│   └─ cards/            名刺CSV（Step 3）
+├─ hub.db                索引データベース（Step 1 の実行で作られる）
+├─ schema.sql            テーブル定義
+├─ embed.py              文章 → ベクトル
+├─ ingest.py             取り込み（読む → 分割 → 登録）
+├─ server.py             検索の道具（Step 2）
+├─ .env                  APIキーなど ※git管理外
+├─ .mcp.json             Claude Code に server.py をつなぐ設定
+├─ CLAUDE.md             開発ルールとハブの使い方の規則
+└─ docs/guide.html       このページ</code></pre><div class="cap">フォルダ構成。原本・索引・APIキーは git に入れない設定にしています。</div></div>
+<div class="grid2">
+<div class="card"><h4>開発ルール（CLAUDE.md）</h4><ul><li>inbox の原本は消さない・書き換えない</li><li>inbox・hub.db・.env はコミットしない</li><li>APIキーはコードに書かず .env で渡す</li><li>埋め込みモデルを変えたら全件を作り直す</li></ul></div>
+<div class="card"><h4>途中で変えたこと</h4><p>当初は Facebook の書き出しも取り込む予定でしたが、今回は不要と判断して <code>inbox/facebook/</code> を削除し、代わりに <code>inbox/plaud/</code> を作りました。README と ingest.py も合わせて直しています。</p></div>
+</div>
+</div></section>
+
+<section id="s3" class="band chap"><div class="wrap">
+<span class="no">3</span><h2>PLAUD から11件を収集</h2><p class="one">文字起こし全文とAI要約を、1録音1ファイルで保存しました。</p>
+<p>PLAUD の MCP を使い、2026-11-18〜2026-12-02 の打合せ系11件を取得しました。1回で全部は返ってこないため、続きの目印（カーソル）をたどって最後まで取り、全件で「取得した発言数＝総数」になっていることを確かめています。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="11件の発言数の棒グラフ"><g font-size="13">
+<text x="10" y="18" fill="#0b2f7a" font-weight="700">会議ごとの発言数（合計 4,715）</text>
+</g><g id="bars"></g></svg><div class="cap">日付順。最長は 2026-11-24 夜の会議（1,204発言）。会議名はプライバシーのため省略しています。</div></div>
+<script>{const d=[["11-18 昼",700],["11-18 午後",547],["11-19",334],["11-20",568],["11-23",151],["11-24 夜①",1204],["11-24 夜②",221],["11-26",66],["12-01 午前",268],["12-01 昼",375],["12-02",281]];const g=document.getElementById('bars');const max=1204,x0=110,w=760;g.innerHTML=d.map((r,i)=>{const y=34+i*17.5,bw=Math.max(2,w*r[1]/max);return `<text x="${x0-10}" y="${y+11}" text-anchor="end" font-size="12" fill="#4a4f5c">${r[0]}</text><rect x="${x0}" y="${y}" width="${bw}" height="13" rx="3" fill="${r[1]===max?'#0b2f7a':'#4f86ee'}"/><text x="${x0+bw+6}" y="${y+11}" font-size="12" fill="#111">${r[1].toLocaleString()}</text>`}).join('')}</script>
+<div class="grid2">
+<div class="card"><h4>原本 JSON の中身</h4><ul><li><code>ext_id</code>：PLAUD の録音ID（二重取り込み防止）</li><li><code>title</code>・<code>happened</code>：会議名と日時（日本時間）</li><li><code>summary</code>：PLAUD の AI 要約（Markdown）</li><li><code>utterances</code>：発言ごとの開始・終了・話者・本文</li><li><code>people</code>・<code>companies</code>：Step 3 で埋める</li></ul></div>
+<div class="card warn"><h4>注意点</h4><p>話者は「Speaker 1」「Speaker 2」のような仮の名前です。実名との紐づけは、名刺データを使う Step 3 で行います。原本は git に入らず、手元のPCだけにあります。</p></div>
+</div>
+</div></section>
+
+<section id="s4" class="band chap"><div class="wrap">
+<span class="no">4</span><h2>分割とベクトル化（Step 1）</h2><p class="one">JSONは原本のまま残し、切り出した「断片」に意味の住所を付けます。</p>
+<p>よくある誤解は「JSONがベクトル化される」というものです。実際は、JSONから発言を並べた長い文章を作り、600字前後の断片に切り、その断片1つずつをベクトルに変えます。ベクトル化は Voyage AI に断片の文章を送って行います。</p>
+<div class="fig"><svg viewBox="0 0 920 270" role="img" aria-label="原本から断片、ベクトル、hub.db までの流れ">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="13">
+<rect x="10" y="40" width="150" height="190" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/>
+<text x="85" y="66" text-anchor="middle" font-weight="700" fill="#4a4f5c">原本 JSON</text>
+<text x="85" y="88" text-anchor="middle" fill="#4a4f5c">書き換えない</text>
+<g fill="#d5def0"><rect x="30" y="104" width="110" height="8" rx="3"/><rect x="30" y="122" width="96" height="8" rx="3"/><rect x="30" y="140" width="110" height="8" rx="3"/><rect x="30" y="158" width="80" height="8" rx="3"/><rect x="30" y="176" width="104" height="8" rx="3"/><rect x="30" y="194" width="90" height="8" rx="3"/></g>
+<text x="218" y="126" text-anchor="middle" fill="#1d5bd8" font-weight="700">① 読む</text>
+<path d="M164 135H272" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah3)"/>
+<text x="350" y="30" text-anchor="middle" font-weight="700" fill="#0b2f7a">② 600字に分割</text>
+<g><rect x="280" y="44" width="140" height="46" rx="8" fill="#eef4ff" stroke="#1d5bd8"/><text x="350" y="72" text-anchor="middle" fill="#0b2f7a">断片 1</text>
+<rect x="280" y="102" width="140" height="46" rx="8" fill="#eef4ff" stroke="#1d5bd8"/><text x="350" y="130" text-anchor="middle" fill="#0b2f7a">断片 2</text>
+<rect x="280" y="160" width="140" height="46" rx="8" fill="#eef4ff" stroke="#1d5bd8"/><text x="350" y="188" text-anchor="middle" fill="#0b2f7a">断片 3 …</text></g>
+<text x="350" y="232" text-anchor="middle" fill="#4a4f5c">11件で 1,014個</text>
+<path d="M424 125H492" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah3)"/>
+<text x="458" y="112" text-anchor="middle" fill="#1d5bd8" font-weight="700">③</text>
+<rect x="498" y="70" width="170" height="110" rx="10" fill="#0b2f7a"/>
+<text x="583" y="100" text-anchor="middle" fill="#9cc0ff" font-weight="700">Voyage AI</text>
+<text x="583" y="126" text-anchor="middle" fill="#fff">断片 → 数値1024個</text>
+<text x="583" y="150" text-anchor="middle" fill="#cfe0ff">[0.12, -0.03, …]</text>
+<path d="M672 125H740" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah3)"/>
+<text x="706" y="112" text-anchor="middle" fill="#1d5bd8" font-weight="700">④</text>
+<rect x="746" y="40" width="164" height="190" rx="10" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2"/>
+<text x="828" y="66" text-anchor="middle" font-weight="700" fill="#0b2f7a">hub.db</text>
+<text x="828" y="100" text-anchor="middle" fill="#111">conversations</text>
+<text x="828" y="128" text-anchor="middle" fill="#111">chunks</text>
+<text x="828" y="156" text-anchor="middle" fill="#111">chunks_fts</text>
+<text x="828" y="184" text-anchor="middle" fill="#111">chunks_vec</text>
+</g></svg><div class="cap">①読む → ②分割 → ③ベクトル化 → ④登録。①②は動作確認済み、③④は APIキーを入れてから実行します。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>もの</th><th>たとえ</th><th>中身</th></tr></thead><tbody>
+<tr><td>原本 JSON</td><td>棚にしまった議事録の原本</td><td>inbox/plaud/ に11ファイル</td></tr>
+<tr><td>断片</td><td>原本から作った情報カード</td><td>1枚600字前後、1,014枚</td></tr>
+<tr><td>ベクトル</td><td>カードごとの「意味の住所」</td><td>数値1024個。似た話題ほど近い</td></tr>
+<tr><td>hub.db</td><td>カードと住所をまとめた索引箱</td><td>SQLite の1ファイル</td></tr>
+</tbody></table></div>
+<h3>分割で工夫していること</h3>
+<div class="grid2">
+<div class="card"><h4>発言の切れ目で切る</h4><p>600字ぴったりではなく、なるべく改行（＝発言の区切り）で切ります。前後100字を重ね、切れ目をまたぐ話題も拾えるようにしています。</p></div>
+<div class="card"><h4>見出しと要約を付ける</h4><p>断片の先頭に <code>[日付 会議名]</code> を付け、断片だけ取り出しても文脈が分かるようにします。PLAUD の AI 要約も「（要約）」付きの断片として登録します。</p></div>
+<div class="card"><h4>二重に登録しない</h4><p>同じ録音IDは再実行しても skip します。毎晩の自動取り込み（Step 5）でも安全です。</p></div>
+<div class="card"><h4>失敗したら書き込まない</h4><p>先にベクトル化を済ませ、成功した会議だけをデータベースに書き込みます。途中で止まっても中途半端な状態が残りません。</p></div>
+</div>
+</div></section>
+
+<section id="s5" class="band chap"><div class="wrap">
+<span class="no">5</span><h2>設計の判断とその理由</h2><p class="one">手元のPCで完結させ、あとからクラウドにも移せる形にしています。</p>
+<div class="tw"><table class="stack"><thead><tr><th>役割</th><th>今回（SQLite）</th><th>Supabase で作る場合</th></tr></thead><tbody>
+<tr><td>原本</td><td>inbox/plaud/*.json</td><td>Storage など</td></tr>
+<tr><td>データベース</td><td>hub.db（1ファイル）</td><td>Postgres</td></tr>
+<tr><td>キーワード検索</td><td>FTS5</td><td>Postgres 全文検索</td></tr>
+<tr><td>ベクトル検索</td><td>sqlite-vec</td><td>pgvector</td></tr>
+</tbody></table></div>
+<p class="ans">SQLite を選んだのは件数の都合ではなく、個人の会話を手元に置いて、ファイル1つで完結させるためです。</p>
+<div class="grid3">
+<div class="card"><h4>手元だけに置ける</h4><p>会話データをクラウドに上げずに済みます。SQLite でも数万〜数十万断片なら十分速く動きます。</p></div>
+<div class="card"><h4>ファイル1つで完結</h4><p>サーバー契約が要らず、壊れても原本から作り直せます。</p></div>
+<div class="card"><h4>Claude Code から直接読める</h4><p>ローカルで動く Claude Code から、そのまま検索の道具として使えます。</p></div>
+</div>
+<div class="card warn" style="margin-top:14px"><h4>Voyage AI は文章を外部に送る</h4><p>ベクトル化のときに断片の全文が Voyage AI に送られます。相手の発言も含まれます。外に出したくない場合は <code>.env</code> を <code>HUB_EMBED=local</code>（手元モデル Ruri v3）に切り替えます。その場合は schema.sql の次元数を 768 にして作り直します。</p></div>
+</div></section>
+
+<section id="s6" class="band chap"><div class="wrap">
+<span class="no">6</span><h2>現在地と次の手順</h2><p class="one">Step 1 の最後、本番の取り込みの直前で止まっています。</p>
+<div class="tw"><table class="stack"><thead><tr><th>Step</th><th>内容</th><th>状況</th></tr></thead><tbody>
+<tr><td>0 環境準備</td><td>仮想環境・フォルダ・設定ファイル・方式決定</td><td>完了</td></tr>
+<tr><td>データ収集</td><td>PLAUD から11件（文字起こし＋要約）</td><td>完了</td></tr>
+<tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>コード完成・APIキー待ち</td></tr>
+<tr><td>2 検索とMCP</td><td>server.py を作り接続。テスト10問中8問で正解が上位3件</td><td>未着手</td></tr>
+<tr><td>3 人物テーブル</td><td>名刺CSVで人物表を作り、話者を実名に紐づける</td><td>未着手</td></tr>
+<tr><td>4 規則とスキル</td><td>CLAUDE.md の規則と既存スキルからの参照</td><td>未着手</td></tr>
+<tr><td>5 自動化</td><td>PLAUD の新しい録音を毎晩自動で取り込む</td><td>未着手</td></tr>
+</tbody></table></div>
+<h3>次にやること</h3>
+<ol>
+<li><code>.env</code> の <code>VOYAGE_API_KEY=</code> にキーを入れる（https://dashboard.voyageai.com で発行）</li>
+<li>取り込みを実行して Step 1 を完了する</li>
+<li>server.py を作り、Claude Code につないで検索精度を確かめる（Step 2）</li>
+</ol>
+<div class="fig"><pre><code># 分割結果の件数だけ確認（DB・APIを使わない）
+.venv/bin/python ingest.py inbox/ --dry-run
+
+# 本番の取り込み（取り込み済みは skip）
+.venv/bin/python ingest.py inbox/
+
+# 索引を作り直す（原本は残るので安全）
+rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="cap">よく使うコマンド。</div></div>
+</div></section>
+
+<section id="s7" class="band chap" style="background:var(--soft)"><div class="wrap">
+<span class="no">7</span><h2>よくある疑問</h2><p class="one">生データだけでは足りない理由と、Notion などで作る場合の違い。</p>
+
+<h3>Q1. 文字起こしの生データをDBに入れて取り出すだけではダメ？なぜベクトル化するの？</h3>
+<p class="ans">生データも残しています。ベクトルは「言い方が違っても意味で探せる」ようにするための追加の索引です。</p>
+<p>実は hub.db には、断片の本文（生のテキスト）もキーワード検索用の索引も入っています。ベクトルはそれを置き換えるものではなく、もう1本の探し方を足すものです。理由は大きく2つあります。</p>
+<div class="fig"><svg viewBox="0 0 920 250" role="img" aria-label="キーワード検索と意味検索の違い">
+<g font-size="14">
+<rect x="10" y="10" width="900" height="44" rx="10" fill="#0b2f7a"/>
+<text x="460" y="38" text-anchor="middle" fill="#fff" font-weight="700">質問：「採用の話、誰としてた？」</text>
+<rect x="10" y="74" width="440" height="166" rx="12" fill="#f6f8fc" stroke="#a9b0bd"/>
+<text x="30" y="102" fill="#4a4f5c" font-weight="700">キーワード検索だけ（生データを文字一致で探す）</text>
+<text x="30" y="134" fill="#111">○「採用費が150万かかる」</text>
+<text x="30" y="162" fill="#a9b0bd">×「新卒をもう取らない」</text>
+<text x="30" y="190" fill="#a9b0bd">×「エンジニアが全然来ない」</text>
+<text x="30" y="222" fill="#4a4f5c" font-size="13">「採用」という文字がないと見つからない</text>
+<rect x="470" y="74" width="440" height="166" rx="12" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2"/>
+<text x="490" y="102" fill="#0b2f7a" font-weight="700">ベクトル検索も併用（意味の近さで探す）</text>
+<text x="490" y="134" fill="#111">○「採用費が150万かかる」</text>
+<text x="490" y="162" fill="#111">○「新卒をもう取らない」</text>
+<text x="490" y="190" fill="#111">○「エンジニアが全然来ない」</text>
+<text x="490" y="222" fill="#0b2f7a" font-size="13">言い回しが違っても「人を雇う話」として拾える</text>
+</g></svg><div class="cap">イメージ例です。実際は両方の結果を RRF で順位合成し、固有名詞にも言い換えにも強くします。</div></div>
+<div class="grid2">
+<div class="card"><h4>理由1：話し言葉は言い方がバラバラ</h4><p>会議の発言は「採用」「人を取る」「エンジニアが来ない」のように、同じ話題でも言葉が揃いません。音声認識の誤変換もあります。文字一致だけでは取りこぼしが多くなります。</p></div>
+<div class="card"><h4>理由2：全部をAIに読ませるのは重い</h4><p>11件で約23万字、半年分なら数百万字になります。毎回全文をAIに渡すと、時間と費用がかかり、AIが一度に読める量も超えます。関係する断片だけを数件選んで渡すのが現実的です。</p></div>
+</div>
+<div class="tw" style="margin-top:14px"><table class="stack"><thead><tr><th>探し方</th><th>得意</th><th>苦手</th></tr></thead><tbody>
+<tr><td>生データを全部AIに渡す</td><td>件数が少ないうちは一番正確</td><td>件数が増えると遅く高くなり、読める量を超える</td></tr>
+<tr><td>キーワード検索</td><td>人名・社名・数字など固有名詞</td><td>言い換え・聞き間違い</td></tr>
+<tr><td>ベクトル検索</td><td>言い換え・ふんわりした質問</td><td>固有名詞のピンポイント一致</td></tr>
+<tr><td>両方を合成（今回）</td><td>どちらの質問にも強い</td><td>仕組みが少し複雑になる</td></tr>
+</tbody></table></div>
+
+<h3>Q2. Notion でも同じDBを作り、Gemini や Claude とつないで「AI社員」は作れる？</h3>
+<p class="ans">作れます。違いは「検索の仕組みを自分で持つか、Notion 側に任せるか」です。</p>
+<p>Notion のデータベースに会議ごとのページ（日付・相手・要約・全文）をためて、Claude や Gemini を Notion につなげば、過去の会話を踏まえて答えるAIは作れます。Claude なら Notion コネクタ（MCP）で検索・読み取りができます。この場合、検索は Notion の検索機能に任せる形になり、分割の長さや順位の付け方はこちらで調整できません。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="自前ハブとNotion型の構成比較">
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9b0bd"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<text x="10" y="26" text-anchor="start" fill="#0b2f7a" font-weight="700">今回の自前ハブ</text>
+<rect x="10" y="38" width="200" height="56" rx="10" fill="#eef4ff" stroke="#d5def0"/><text x="110" y="71" fill="#0b2f7a">PLAUD → 原本JSON</text>
+<rect x="260" y="38" width="200" height="56" rx="10" fill="#0b2f7a"/><text x="360" y="71" fill="#fff">分割＋ベクトル化</text>
+<rect x="510" y="38" width="190" height="56" rx="10" fill="#0b2f7a"/><text x="605" y="71" fill="#fff">hub.db＋自作検索</text>
+<rect x="750" y="38" width="160" height="56" rx="10" fill="#eef4ff" stroke="#d5def0"/><text x="830" y="71" fill="#0b2f7a">Claude</text>
+<path d="M212 66H255" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah4)"/>
+<path d="M462 66H505" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah4)"/>
+<path d="M702 66H745" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah4)"/>
+<text x="10" y="146" text-anchor="start" fill="#4a4f5c" font-weight="700">Notion 型</text>
+<rect x="10" y="158" width="200" height="56" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="110" y="191" fill="#4a4f5c">PLAUD → 議事録</text>
+<rect x="260" y="158" width="440" height="56" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="480" y="191" fill="#4a4f5c">Notion DB（保存も検索も Notion にお任せ）</text>
+<rect x="750" y="158" width="160" height="56" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="830" y="191" fill="#4a4f5c">Claude / Gemini</text>
+<path d="M212 186H255" stroke="#a9b0bd" stroke-width="3" marker-end="url(#ah5)"/>
+<path d="M702 186H745" stroke="#a9b0bd" stroke-width="3" marker-end="url(#ah5)"/>
+</g></svg><div class="cap">自前ハブは「整える・索引を作る」を自分で持つ。Notion 型はその部分を Notion に任せる。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>観点</th><th>自前ハブ（今回）</th><th>Notion 型</th></tr></thead><tbody>
+<tr><td>作りやすさ</td><td>コードが必要</td><td>コード不要ですぐ始められる</td></tr>
+<tr><td>人が読む・直す</td><td>苦手（DBの中身は見えにくい）</td><td>得意（ページとして読める・編集できる）</td></tr>
+<tr><td>チーム共有</td><td>そのままでは個人用</td><td>権限設定でそのまま共有できる</td></tr>
+<tr><td>検索の調整</td><td>分割の長さ・合成方法を自由に変えられる</td><td>Notion の検索に任せる（中身は調整できない）</td></tr>
+<tr><td>長い全文の扱い</td><td>断片単位で必要な所だけ渡せる</td><td>1ページが長いと、AIが読む量が増えやすい</td></tr>
+<tr><td>データの置き場所</td><td>手元のPCだけ</td><td>Notion のクラウド</td></tr>
+<tr><td>AIの選択</td><td>MCP 対応のAIならつなげる</td><td>Notion AI・Claude・Gemini などコネクタ次第</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h4>Notion 型が向いている場合</h4><ul><li>チームで議事録を読み書きしたい</li><li>まずは早く「AIが過去を参照する」体験を作りたい</li><li>件数がまだ少ない（数十件程度）</li></ul></div>
+<div class="card"><h4>自前ハブが向いている場合</h4><ul><li>件数が多く、検索の精度を詰めたい</li><li>会話データを外のクラウドに置きたくない</li><li>人物表や会食準備など、自分用の道具を作り込みたい</li></ul></div>
+</div>
+<div class="card dark" style="margin-top:14px"><h4>組み合わせもできる</h4><p>人が読む議事録は Notion に、検索用の索引は hub.db に、という二本立ても可能です。どちらも PLAUD の原本から作れるので、片方だけ作り直すこともできます。</p></div>
+
+<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-02 時点）と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（Q1 の図の発言はイメージ例です）。</p>
+</div></section>
+</body></html>
