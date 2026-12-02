@@ -1,0 +1,12 @@
+# MCPサーバー（FastMCP）
+mcp[cli]
+# SQLiteのベクトル検索拡張
+sqlite-vec
+# .env の読み込み
+python-dotenv
+
+# 方式A: 外部API（Voyage AI）
+voyageai
+
+# 方式B: 手元のモデル（Ruri v3）を使う場合は、下の行のコメントを外す
+# sentence-transformers

@@ -33,7 +33,7 @@
 LAYER 1 集める        LAYER 2 整える          LAYER 3 索引を作る        LAYER 4 AIから引く
 ───────────────     ─────────────────      ──────────────────       ────────────────────
 録音の文字起こし       1会話 = 1レコード        FTS5 (キーワード/trigram)   search_hub
-Facebook書き出し  →   日付・相手・会社・出所 →   sqlite-vec (意味/ベクトル) → get_person
+PLAUD(MCP経由)   →   日付・相手・会社・出所 →   sqlite-vec (意味/ベクトル) → get_person
 チャット(Beeper)      400〜800字に分割         RRFで順位を合成             get_timeline
 名刺CSV
    │                     │                        │                         │
@@ -73,9 +73,9 @@ Facebook書き出し  →   日付・相手・会社・出所 →   sqlite-vec (
 
 | 優先度 | 入力元 | 入手方法 | 置き場所 | 注意点 |
 |---|---|---|---|---|
-| ★1（最初） | 会議・会食の録音 | PLAUD / tl;dv の文字起こしを書き出し | `inbox/transcripts/` | 本文が長く検索効果がすぐ分かる |
+| ★1（最初） | リアルMTGの録音（PLAUD） | PLAUD の MCP（`get_transcript` / `get_note`）で文字起こし＋AI要約を取得し、1録音1ファイルのJSONで保存 | `inbox/plaud/` | 本文が長く検索効果がすぐ分かる。ファイル名は `<file_id>.json` |
+| ★1' | その他の録音（tl;dv など） | 文字起こしを書き出し | `inbox/transcripts/` | 形式は .txt / .md / .json |
 | ★2 | 名刺 | 名刺管理サービスのCSV書き出し | `inbox/cards/` | `people` テーブルの元。会話側の人名と突き合わせる |
-| ★3 | Facebook | アカウントセンター →「個人データをエクスポート」→ **JSON形式** | `inbox/facebook/` | 期間・項目を絞る。日本語の文字化けを `fix_fb()` で補正 |
 | ★4 | Messenger / LINE | Beeper Desktop のローカルAPI（`http://localhost:23373`） | — | 個人利用推奨。各サービスの規約を事前確認 |
 | 対象外 | メール・カレンダー・Slack | Claudeのコネクタで直接参照 | — | 他で検索できるものは複製しない |
 | 別ファイル | 健康データ | 機器アプリのCSV / API | — | 個人ハブ限定。会社ハブとは分ける |
@@ -89,8 +89,8 @@ Facebook書き出し  →   日付・相手・会社・出所 →   sqlite-vec (
 ```
 conversation-hub-sample/
 ├─ inbox/                # 生データ置き場（消さない・書き換えない）※git管理外
-│   ├─ transcripts/      #   録音の文字起こし（.txt / .md / .json）
-│   ├─ facebook/         #   Facebookの書き出し（JSON）
+│   ├─ plaud/            #   PLAUDの録音（文字起こし＋AI要約, <file_id>.json）
+│   ├─ transcripts/      #   その他の録音の文字起こし（.txt / .md / .json）
 │   └─ cards/            #   名刺CSV
 ├─ hub.db                # 索引（SQLite 1ファイル）※git管理外
 ├─ schema.sql            # テーブル定義
@@ -129,8 +129,8 @@ conversation-hub-sample/
 | 実行 | `python ingest.py inbox/` |
 | 分割 | 600字・重なり100字（将来は話者の切れ目で分割） |
 | 冪等性 | `INSERT OR IGNORE` + `UNIQUE(source, ext_id)` で取り込み済みはスキップ |
-| 変換 | 入力元ごとに変換関数を用意（transcript / facebook / cards …） |
-| 補正 | Facebookの文字化け補正（latin1→utf8）、固有名詞の誤変換はAIで補正 |
+| 変換 | 入力元ごとに変換関数を用意（plaud / transcript / cards …） |
+| 補正 | 固有名詞の誤変換（文字起こしの聞き間違い）はAIで補正 |
 
 ### 7.2 検索ツール（server.py / MCP）
 | ツール | 引数 | 返り値 | 用途 |
@@ -170,7 +170,6 @@ claude mcp list   # ✔ Connected と出れば成功
 |---|---|---|
 | フォルダ監視型 | `python ingest.py inbox/` を毎晩cron等で実行 | ファイルで届くもの（文字起こし・CSV） |
 | AIに任せる型 | `claude -p "今日のtl;dvとPLAUDの記録を取得してハブに登録して"` を定期実行 | コネクタ経由のもの。人名の表記ゆれ統一もAIに任せる |
-| 手動の月次 | Facebook書き出し（期間＝前回以降） | APIで継続取得できないもの |
 
 ---
 
@@ -199,7 +198,7 @@ claude mcp list   # ✔ Connected と出れば成功
 | **2. 検索とMCP接続** | `server.py` を作り Claude Code に接続。テスト質問で検索品質を確認し、分割長を調整 | 10問中8問で正しい会話が上位3件に入る |
 | **3. 人物テーブル** | 名刺CSVから `people` を作成。会話側の人名の表記ゆれ（さん付け・姓のみ・誤変換）をAIで統一 | `get_person` で「最後に会った日」と直近の会話が出る |
 | **4. 規則とスキル連携** | `CLAUDE.md` に規則を記述。既存スキル（お礼メール・会食前ブリーフ・商談分析）にハブ参照を1行追加 | お礼メールの下書きに前回の会話内容が自然に入る |
-| **5. 自動化と拡張** | 毎晩の自動取り込みを設定。Facebook書き出し・チャット連携を追加 | 翌朝、前日の会話が検索に出る |
+| **5. 自動化と拡張** | 毎晩の自動取り込みを設定。PLAUDの新着録音の自動取得・チャット連携を追加 | 翌朝、前日の会話が検索に出る |
 
 ### 検索品質のテスト質問（Step 2 で使用）
 - 固有名詞: 「〇〇社の△△さんと最後に話したのはいつ、何の件？」

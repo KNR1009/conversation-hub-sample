@@ -1,0 +1,22 @@
+# 生データ（個人情報を含むためコミットしない）
+inbox/**
+!inbox/**/
+!inbox/**/.gitkeep
+
+# 索引DB
+hub.db
+hub.db-*
+*.db
+
+# 秘密情報
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / エディタ
+.DS_Store
+.vscode/
+.idea/
