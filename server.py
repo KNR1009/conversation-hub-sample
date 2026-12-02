@@ -1,30 +1,212 @@
 """MCPサーバー（検索の道具）
 
-Claude Code から stdio 方式で起動される。
+Claude Code から stdio 方式で起動される（.mcp.json）。
+mcp 2.x では FastMCP は MCPServer という名前になっている。
 
-▶ ハンズオン Step 2 で実装する
+道具:
+  search_hub   … キーワード検索（FTS5 trigram）＋意味検索（sqlite-vec）を RRF で合成
+  get_timeline … 期間内の会話の一覧
+  get_person   … 人物の直近の会話（人物表は Step 3 で充実させる）
+
+▶ ハンズオン Step 2
 """
+import json
+import os
+import re
+from pathlib import Path
+
+import sqlite_vec
+from mcp.server.mcpserver import MCPServer
+
+import ingest
+
+HERE = Path(__file__).parent
+DB_PATH = os.getenv("HUB_DB_PATH", str(HERE / "hub.db"))
+RRF_K = 60          # RRF の定数（順位の差をなだらかにする）
+CANDIDATES = 50     # 各検索から何件まで候補を取るか
+PER_CONV = 3        # 同じ会話から出す断片の上限（1会議に偏らないように）
+SNIPPET = 500       # 1断片あたり返す文字数
+MAX_DIST = float(os.getenv("HUB_MAX_DIST")) if os.getenv("HUB_MAX_DIST") else None  # 意味検索の距離の上限
+
+mcp = MCPServer(
+    name="hub",
+    instructions=(
+        "過去の会議・会話の記録（カンバセーションハブ）を検索する道具です。"
+        "人物・会社・過去のやり取りに触れる前に search_hub を呼んでください。"
+        "結果は日付と出所を付けて引用し、3か月より古い情報は「当時は」と明示してください。"
+        "結果が無いときは「記録がありません」と答え、推測で補わないでください。"
+    ),
+)
+
+_db = None
 
 
+def db():
+    global _db
+    if _db is None:
+        _db = ingest.connect(DB_PATH)
+    return _db
+
+
+# ---- 検索の部品 ----
+
+def _terms(query: str) -> list[str]:
+    """質問を語に分ける（空白・句読点で区切る）。"""
+    return [t for t in re.split(r"[\s、。，．,.!?！？「」『』（）()・/]+", query) if t]
+
+
+def _keyword(query: str, n: int) -> list[int]:
+    """キーワード検索。3文字以上の語は FTS5（trigram）、2文字以下の語は LIKE で探す。
+    trigram は3文字未満の語に一致しないため（README「つまずきやすい点」）。"""
+    terms = _terms(query)
+    long_ = [t for t in terms if len(t) >= 3]
+    short = [t for t in terms if len(t) < 3]
+    ids: list[int] = []
+    if long_:
+        q = " OR ".join('"' + t.replace('"', '""') + '"' for t in long_)
+        ids += [r[0] for r in db().execute(
+            "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) LIMIT ?",
+            (q, n))]
+    for t in short:
+        ids += [r[0] for r in db().execute(
+            "SELECT id FROM chunks WHERE text LIKE ? LIMIT ?", (f"%{t}%", n))]
+    return list(dict.fromkeys(ids))[:n]  # 重複を除いて順序を保つ
+
+
+def _vector(query: str, n: int) -> dict[int, float]:
+    """意味検索。質問をベクトルにして、距離が近い断片から順に {断片ID: 距離} で返す。
+    意味検索は無関係な質問にも「一番近いもの」を必ず返すため、
+    HUB_MAX_DIST を決めたら、それより遠いものは捨てる（実データで調整する）。"""
+    import embed
+    vec = embed.embed([query], kind="query")[0]
+    rows = db().execute(
+        "SELECT rowid, distance FROM chunks_vec WHERE embedding MATCH ? AND k = ? ORDER BY distance",
+        (sqlite_vec.serialize_float32(vec), n)).fetchall()
+    return {cid: d for cid, d in rows if MAX_DIST is None or d <= MAX_DIST}
+
+
+def _rrf(*rankings: list[int]) -> dict[int, float]:
+    """RRF（Reciprocal Rank Fusion）: 各検索での順位 r に 1/(60+r) を足し合わせる。"""
+    score: dict[int, float] = {}
+    for ranking in rankings:
+        for r, cid in enumerate(ranking, 1):
+            score[cid] = score.get(cid, 0.0) + 1.0 / (RRF_K + r)
+    return score
+
+
+def _body(text: str) -> str:
+    """断片の先頭にある見出し行 [YYYY-MM-DD 題名] を外す。"""
+    return text.split("\n", 1)[1] if text.startswith("[") and "\n" in text else text
+
+
+# ---- 道具 ----
+
+@mcp.tool()
 def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) -> str:
-    """過去の会話・会食・チャットを検索する。人・会社・過去の経緯に触れる前に必ず使う。
-    query: 探したい内容。since: この日付以降に絞る(YYYY-MM-DD)。person: 相手の名前で絞る。"""
-    # TODO(Step 2): FTS5 と ベクトル検索 を RRF で合成
-    raise NotImplementedError
+    """過去の会議・会話を検索する。人・会社・過去の経緯に触れる前に必ず使う。
+
+    query: 探したい内容。固有名詞や要点の語を空白で区切ると精度が上がる（例: "採用 エンジニア 費用"）。
+    since: この日付以降に絞る（YYYY-MM-DD）。
+    person: 相手の名前で絞る（参加者欄か本文に含まれるもの）。
+    limit: 返す件数（最大20）。
+    """
+    limit = max(1, min(int(limit), 20))
+    pool = CANDIDATES * (4 if since or person else 1)  # 絞り込むときは候補を多めに取る
+    kw = _keyword(query, pool)
+    note = ""
+    try:
+        dist = _vector(query, pool)
+    except Exception as e:  # APIキー未設定などでも、キーワード検索だけで返す
+        dist, note = {}, f"（注意: 意味検索を使えませんでした: {e}。キーワード検索のみの結果です）\n"
+    vec = list(dist)
+    if not kw and vec:
+        note += ("（注意: キーワードでは一致がありません。以下は意味が近い候補だけで、"
+                 "関係が薄い可能性があります。内容で判断し、無関係なら「記録がありません」と答えてください）\n")
+    score = _rrf(kw, vec)
+    if not score:
+        return "記録がありません。"
+
+    ids = sorted(score, key=score.get, reverse=True)
+    marks = ",".join("?" * len(ids))
+    rows = {r[0]: r for r in db().execute(
+        f"SELECT c.id, c.seq, c.text, v.id, v.source, v.title, v.happened, v.people, v.path"
+        f" FROM chunks c JOIN conversations v ON v.id = c.conv_id WHERE c.id IN ({marks})", ids)}
+
+    kw_set, vec_set = set(kw), set(vec)
+    out, per_conv = [], {}
+    for cid in ids:
+        r = rows.get(cid)
+        if not r:
+            continue
+        _, seq, text, conv_id, source, title, happened, people, path = r
+        if since and happened[:10] < since:
+            continue
+        if person and person not in (people or "") and person not in text:
+            continue
+        if per_conv.get(conv_id, 0) >= PER_CONV:
+            continue
+        per_conv[conv_id] = per_conv.get(conv_id, 0) + 1
+        how = "＋".join(k for k, s in (("キーワード", kw_set), ("意味", vec_set)) if cid in s)
+        if cid in dist:
+            how += f"・距離 {dist[cid]:.3f}"
+        body = _body(text)
+        if len(body) > SNIPPET:
+            body = body[:SNIPPET] + "…"
+        out.append(f"[{len(out) + 1}] {happened[:10]} 『{title}』"
+                   f"（出所: {source} / 会話ID {conv_id} / 断片 {seq} / 一致: {how}）\n{body}")
+        if len(out) >= limit:
+            break
+    if not out:
+        return note + "記録がありません。"
+    return note + "\n\n".join(out)
 
 
-def get_person(name: str) -> str:
-    """人物の基本情報と、直近の会話5件の見出しを返す。会食やMTGの前の準備に使う。"""
-    # TODO(Step 3)
-    raise NotImplementedError
-
-
+@mcp.tool()
 def get_timeline(start: str, end: str) -> str:
-    """期間内の会話の一覧（日付・題名・相手）を返す。週次の振り返りに使う。"""
-    # TODO(Step 2)
-    raise NotImplementedError
+    """期間内の会話の一覧（日付・題名・相手）を返す。週次の振り返りに使う。
+
+    start, end: YYYY-MM-DD（end の日も含む）。
+    """
+    rows = db().execute(
+        "SELECT v.id, v.happened, v.title, v.source, v.people, count(c.id)"
+        " FROM conversations v LEFT JOIN chunks c ON c.conv_id = v.id"
+        " WHERE substr(v.happened, 1, 10) BETWEEN ? AND ?"
+        " GROUP BY v.id ORDER BY v.happened", (start, end)).fetchall()
+    if not rows:
+        return f"{start}〜{end} の記録がありません。"
+    lines = []
+    for cid, happened, title, source, people, n in rows:
+        who = "・".join(json.loads(people or "[]")) or "相手未登録"
+        lines.append(f"- {happened[:16].replace('T', ' ')} 『{title}』 {who}（{source} / 会話ID {cid} / {n}断片）")
+    return f"{start}〜{end}: {len(rows)}件\n" + "\n".join(lines)
+
+
+@mcp.tool()
+def get_person(name: str) -> str:
+    """人物の基本情報と、直近の会話5件の見出しを返す。会食やMTGの前の準備に使う。
+
+    name: 人物名（姓だけでも可）。
+    """
+    d = db()
+    lines = []
+    p = d.execute("SELECT name, company, title, last_met, memo FROM people"
+                  " WHERE name = ? OR aliases LIKE ?", (name, f'%"{name}"%')).fetchone()
+    if p:
+        lines.append(f"{p[0]}（{p[1] or '会社不明'} {p[2] or ''}）最終接触: {p[3] or '不明'}")
+        if p[4]:
+            lines.append(f"メモ: {p[4]}")
+    # 人物表（Step 3 で名刺から作る）が無くても、参加者欄と本文から直近の会話を探す
+    convs = d.execute(
+        "SELECT v.id, v.happened, v.title FROM conversations v"
+        " WHERE v.people LIKE ? OR EXISTS (SELECT 1 FROM chunks c WHERE c.conv_id = v.id AND c.text LIKE ?)"
+        " ORDER BY v.happened DESC LIMIT 5", (f"%{name}%", f"%{name}%")).fetchall()
+    if not p and not convs:
+        return f"「{name}」の記録がありません。"
+    if convs:
+        lines.append("直近の会話:")
+        lines += [f"- {h[:10]} 『{t}』（会話ID {cid}）" for cid, h, t in convs]
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    # TODO(Step 2): FastMCP に3つの道具を登録して mcp.run()
-    raise NotImplementedError
+    mcp.run()  # 既定は stdio。ChatGPT などからネット越しに使うときは transport="streamable-http"
