@@ -303,6 +303,48 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 <tr><td>両方を合成（今回）</td><td>どちらの質問にも強い</td><td>仕組みが少し複雑になる</td></tr>
 </tbody></table></div>
 
+<h3>Q1 補足：意味検索をもっと具体的に</h3>
+<p class="ans">通常検索は「同じ文字があるか」を探します。意味検索は「同じ話をしているか」を探します。</p>
+<p>通常検索は、Ctrl+F（ページ内検索）と同じ考え方です。質問の文字が本文にそのまま含まれていれば見つかり、1文字でも違えば見つかりません。意味検索は、文章を「意味の地図」の上の位置（座標）に置き換え、質問と近い場所にある文章を探します。地図の上では、言葉が違っても同じ話題の文章は近くに集まります。</p>
+<div class="fig"><svg viewBox="0 0 920 330" role="img" aria-label="意味の地図のイメージ。同じ話題の発言が近くに集まり、質問の近くにある発言が選ばれる">
+<g font-size="13">
+<rect x="10" y="10" width="900" height="310" rx="14" fill="#f6f8fc" stroke="#d5def0"/>
+<circle cx="230" cy="140" r="115" fill="#eef4ff" stroke="#1d5bd8" stroke-dasharray="5 5"/>
+<text x="230" y="48" text-anchor="middle" fill="#0b2f7a" font-weight="700" font-size="14">人を雇う話のあたり</text>
+<circle cx="170" cy="105" r="6" fill="#1d5bd8"/><text x="182" y="109" fill="#111">「採用費が150万」</text>
+<circle cx="150" cy="165" r="6" fill="#1d5bd8"/><text x="162" y="169" fill="#111">「新卒はもう取らない」</text>
+<circle cx="205" cy="215" r="6" fill="#1d5bd8"/><text x="217" y="219" fill="#111">「エンジニアが来ない」</text>
+<circle cx="285" cy="140" r="10" fill="#0b2f7a"/><text x="285" y="122" text-anchor="middle" fill="#0b2f7a" font-weight="700">質問「採用の話」</text>
+<circle cx="560" cy="110" r="80" fill="#fff" stroke="#a9b0bd" stroke-dasharray="5 5"/>
+<text x="560" y="45" text-anchor="middle" fill="#4a4f5c" font-weight="700" font-size="14">お金の話のあたり</text>
+<circle cx="520" cy="95" r="6" fill="#a9b0bd"/><text x="532" y="99" fill="#4a4f5c">「見積もりが高い」</text>
+<circle cx="540" cy="140" r="6" fill="#a9b0bd"/><text x="552" y="144" fill="#4a4f5c">「予算は月30万」</text>
+<circle cx="760" cy="230" r="80" fill="#fff" stroke="#a9b0bd" stroke-dasharray="5 5"/>
+<text x="760" y="170" text-anchor="middle" fill="#4a4f5c" font-weight="700" font-size="14">日程の話のあたり</text>
+<circle cx="720" cy="220" r="6" fill="#a9b0bd"/><text x="732" y="224" fill="#4a4f5c">「来週火曜で」</text>
+<circle cx="735" cy="262" r="6" fill="#a9b0bd"/><text x="747" y="266" fill="#4a4f5c">「月末までに」</text>
+<text x="30" y="300" fill="#4a4f5c">質問も同じ地図に置き、距離が近い発言から順に返す（遠いお金・日程の話は出てこない）</text>
+</g></svg><div class="cap">概念図です。実際の地図は2次元ではなく1024次元（数字1024個）で、発言例もイメージです。</div></div>
+<h4 style="margin:18px 0 8px;color:var(--deep)">しくみは3段階だけ</h4>
+<div class="grid3">
+<div class="card"><h4>1. 取り込み時</h4><p>会議の断片（約600字）を1つずつ座標に変換し、hub.db に保存しておく。</p></div>
+<div class="card"><h4>2. 質問した時</h4><p>質問文も同じ方法で座標に変換する。</p></div>
+<div class="card"><h4>3. 探す</h4><p>質問の座標に近い断片を、近い順に数件取り出してAIに渡す。</p></div>
+</div>
+<h4 style="margin:18px 0 8px;color:var(--deep)">同じ質問で比べると</h4>
+<div class="tw"><table class="stack"><thead><tr><th>質問</th><th>通常検索（文字一致）</th><th>意味検索（意味の近さ）</th></tr></thead><tbody>
+<tr><td>予算の話は？</td><td>「予算」という文字がある発言だけ</td><td>「いくらまで出せる」「見積もりが高い」も拾う</td></tr>
+<tr><td>相手の懸念点は？</td><td>「懸念」と言った発言だけ</td><td>「ちょっと不安なのが」「そこが引っかかってて」も拾う</td></tr>
+<tr><td>次にやることは？</td><td>「次」を含む発言（無関係なものも大量に混ざる）</td><td>「来週までに資料を送ります」「担当は私で」を拾う</td></tr>
+<tr><td>クロードコードの話</td><td>誤変換された「クロード古都」は見つからない</td><td>読みや文脈が近いので拾える</td></tr>
+<tr><td>見積書No.1024</td><td>◎ 番号ぴったりで見つかる</td><td>△ 似た番号・別の見積もりの話も混ざる</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h4>通常検索が向いている</h4><p>人名・社名・製品名・番号など「その言葉そのもの」を探すとき。速く、結果の理由がわかりやすい。</p></div>
+<div class="card"><h4>意味検索が向いている</h4><p>「〜の話」「〜な雰囲気だった件」のように、言葉が決まっていない探し方をするとき。</p></div>
+</div>
+<div class="card dark" style="margin-top:14px"><h4>だから両方使う</h4><p>このハブは、同じ質問で両方の検索を走らせ、両方で上位に来た断片ほど上に並べます（RRF）。固有名詞にも言い換えにも強くなります。</p></div>
+
 <h3>Q2. Notion でも同じDBを作り、Gemini や Claude とつないで「AI社員」は作れる？</h3>
 <p class="ans">作れます。違いは「検索の仕組みを自分で持つか、Notion 側に任せるか」です。</p>
 <p>Notion のデータベースに会議ごとのページ（日付・相手・要約・全文）をためて、Claude や Gemini を Notion につなげば、過去の会話を踏まえて答えるAIは作れます。Claude なら Notion コネクタ（MCP）で検索・読み取りができます。この場合、検索は Notion の検索機能に任せる形になり、分割の長さや順位の付け方はこちらで調整できません。</p>
@@ -339,6 +381,54 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div>
 <div class="card dark" style="margin-top:14px"><h4>組み合わせもできる</h4><p>人が読む議事録は Notion に、検索用の索引は hub.db に、という二本立ても可能です。どちらも PLAUD の原本から作れるので、片方だけ作り直すこともできます。</p></div>
 
-<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-02 時点）と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（Q1 の図の発言はイメージ例です）。</p>
+<h3>Q3. いまはローカル保存。Notion などに移すのはいつ？Claude 以外のツールとつなぐなら早めに準備すべき？</h3>
+<p class="ans">早めの準備は正解です。ただ最初にやるのは「移すこと」ではなく、「どこにでも出せる形」と「共通の接続口」を作ることです。</p>
+<p>他のツールとつなぐときに大事なのは、データの置き場所よりも、AIがデータを取りに来る接続口です。このハブは Step 2 で MCP サーバー（AIが道具を呼ぶための共通の規格）を作ります。MCP は Claude 以外の AI ツールでも対応が広がっています（どこまで使えるかはツールごとに異なります）。接続口を MCP にしておけば、AI を変えても同じ道具を使い回せます。</p>
+<p>一方で、いまの MCP サーバーはこの PC の中で動く方式です。スマホやブラウザ版の AI、チームの他の人から使うには、データと接続口をクラウドに置く必要が出てきます。移すタイミングは、この必要が出た時です。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="ローカル、Notion同期、クラウドDBの3段階の移行ロードマップ">
+<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="20" width="270" height="190" rx="12" fill="#0b2f7a"/>
+<text x="145" y="52" fill="#9cc0ff" font-weight="700">段階1（いま）</text>
+<text x="145" y="84" fill="#fff" font-weight="700">ローカルだけ</text>
+<text x="145" y="120" fill="#fff" font-size="13">元データJSON＋hub.db</text>
+<text x="145" y="144" fill="#fff" font-size="13">Claude Code から MCP で検索</text>
+<text x="145" y="186" fill="#9cc0ff" font-size="13">自分だけ・この PC だけ</text>
+<rect x="325" y="20" width="270" height="190" rx="12" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2"/>
+<text x="460" y="52" fill="#1d5bd8" font-weight="700">段階2（共有したくなったら）</text>
+<text x="460" y="84" fill="#0b2f7a" font-weight="700">＋Notion に同期</text>
+<text x="460" y="120" fill="#111" font-size="13">日付・題名・相手・要約を</text>
+<text x="460" y="144" fill="#111" font-size="13">Notion DB へ自動で書き出す</text>
+<text x="460" y="186" fill="#1d5bd8" font-size="13">人が読む・チームで見る</text>
+<rect x="640" y="20" width="270" height="190" rx="12" fill="#fff" stroke="#1d5bd8" stroke-width="2"/>
+<text x="775" y="52" fill="#1d5bd8" font-weight="700">段階3（他ツール・外出先）</text>
+<text x="775" y="84" fill="#0b2f7a" font-weight="700">クラウドDB＋リモートMCP</text>
+<text x="775" y="120" fill="#111" font-size="13">索引を Supabase（pgvector）へ</text>
+<text x="775" y="144" fill="#111" font-size="13">MCP サーバーもクラウドで動かす</text>
+<text x="775" y="186" fill="#1d5bd8" font-size="13">どのAI・どの端末からでも</text>
+<path d="M283 115H320" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah6)"/>
+<path d="M598 115H635" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah6)"/>
+</g></svg><div class="cap">どの段階でも、PLAUD の元データ（inbox の JSON）が正本です。Notion やクラウドDBは、そこから作り直せる写しとして扱います。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>こうなったら</th><th>やること</th><th>置き場所</th></tr></thead><tbody>
+<tr><td>自分だけで、数十件程度</td><td>いまのまま。Step 2〜4 を進める</td><td>ローカル（hub.db）</td></tr>
+<tr><td>議事録をチームで読み書きしたい</td><td>要約と見出しを Notion に同期する</td><td>Notion（人が読む用）＋ローカル（検索用）</td></tr>
+<tr><td>Claude Code 以外の AI、スマホ、ブラウザから聞きたい</td><td>索引をクラウドDBに移し、MCP サーバーをクラウドで動かす</td><td>Supabase など</td></tr>
+<tr><td>数百件を超え、複数人が同時に使う</td><td>同上（PC を閉じても使えるようにする）</td><td>Supabase など</td></tr>
+</tbody></table></div>
+<h4 style="margin:18px 0 8px;color:var(--deep)">いまのうちにやっておくと後で楽になること</h4>
+<ul>
+<li>元データの JSON を形を崩さず保つ（ここから Notion にもクラウドにも書き出せる）</li>
+<li>検索の窓口を MCP の3つの道具（search_hub・get_person・get_timeline）にまとめる（Step 2）。AI を変えても窓口は同じ</li>
+<li>人物・会社の項目を埋める（Step 3）。どのツールに移しても、絞り込みの軸になる</li>
+<li>Notion に載せる項目（日付・題名・相手・要約・元データへのリンク）を先に決める</li>
+<li>外部クラウドに置く範囲（全文か、要約だけか）を決める</li>
+</ul>
+<div class="grid2" style="margin-top:14px">
+<div class="card warn"><h4>Notion だけに寄せる場合の注意</h4><p>Notion を AI の唯一の情報源にすると、検索の精度は Notion の検索機能に任せることになります。全文検索や意味検索を自分で調整したいなら、検索用の索引は別に持つ方が安心です。</p></div>
+<div class="card warn"><h4>クラウドに置く前の確認</h4><p>会議の全文には相手方の発言も含まれます。クラウドに置く範囲と、誰が見られるかを先に決めておきます。</p></div>
+</div>
+<div class="card dark" style="margin-top:14px"><h4>おすすめの進め方</h4><p>このまま Step 2 で MCP の接続口を作り、Step 5 で Notion への同期を足します。Claude 以外のツールから本格的に使いたくなった時点で、索引と MCP サーバーをクラウドに移します。元データが正本なので、移行は「作り直し」で済みます。</p></div>
+
+<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-02 時点）と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（Q1 の図・表の発言はイメージ例です）。</p>
 </div></section>
 </body></html>
