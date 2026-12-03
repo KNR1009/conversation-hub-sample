@@ -491,10 +491,107 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div>
 </div></header>
 
-<nav class="scroll" aria-label="Step 2 の章リンク"><a href="#t2s1">1 MCPとは</a><a href="#t2s2">2 3つの道具</a><a href="#t2s3">3 検索のしくみ</a><a href="#t2s4">4 工夫した点</a><a href="#t2s5">5 動作確認</a><a href="#t2s6">6 現在地と次の手順</a></nav>
+<nav class="scroll" aria-label="Step 2 の章リンク"><a href="#t2s1">1 MCPとは</a><a href="#t2s2">2 3つの道具</a><a href="#t2code">3 作り方（コード）</a><a href="#t2s3">4 検索のしくみ</a><a href="#t2s4">5 工夫した点</a><a href="#t2s5">6 動作確認</a><a href="#t2s6">7 現在地と次の手順</a></nav>
 
 <section id="t2s1" class="band chap"><div class="wrap">
 <span class="no">2-1</span><h2>MCP とは</h2><p class="one">AI が外部の道具を呼び出すための、共通の規格です。</p>
+
+<h3>まずはサンプルで全体の動きを見る</h3>
+<p>練習用フォルダ <code>samples/mcp-hello/</code> に、道具を3つだけ持つ小さな MCP サーバーを用意しました。メモ帳（notes.json）を検索できるサーバーです。下の図は、AI 側（クライアント）がこのサーバーにつないで「MCP について書いたメモを探す」までの、やり取りの順番です。</p>
+<div class="fig"><svg viewBox="0 0 920 500" role="img" aria-label="クライアントがMCPサーバーを起動し、あいさつ、道具の一覧、道具の実行、データの読み込み、結果の返却の順でやり取りする流れ">
+<defs>
+<marker id="t2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker>
+<marker id="t2e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f86ee"/></marker>
+</defs>
+<g font-size="13" text-anchor="middle">
+<rect x="40" y="16" width="220" height="64" rx="12" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2"/>
+<text x="150" y="42" fill="#0b2f7a" font-weight="700" font-size="15">クライアント（頼む側）</text>
+<text x="150" y="64" fill="#4a4f5c">Claude Code ／ client_test.py</text>
+<rect x="360" y="16" width="220" height="64" rx="12" fill="#0b2f7a"/>
+<text x="470" y="42" fill="#fff" font-weight="700" font-size="15">MCPサーバー（窓口）</text>
+<text x="470" y="64" fill="#cfe0ff">server.py（道具3つ）</text>
+<rect x="680" y="16" width="220" height="64" rx="12" fill="#f6f8fc" stroke="#a9b0bd" stroke-width="2"/>
+<text x="790" y="42" fill="#4a4f5c" font-weight="700" font-size="15">データ</text>
+<text x="790" y="64" fill="#4a4f5c">notes.json（メモ3件）</text>
+<path d="M150 80V480M470 80V480M790 80V480" stroke="#a9b0bd" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+<text x="310" y="114" fill="#111">① server.py を起動する</text>
+<path d="M152 124H464" stroke="#1d5bd8" stroke-width="2.5" marker-end="url(#t2d)"/>
+
+<text x="310" y="166" fill="#111">② あいさつ（initialize）</text>
+<path d="M152 176H464" stroke="#1d5bd8" stroke-width="2.5" marker-end="url(#t2d)"/>
+<text x="310" y="196" fill="#1d5bd8">「hello-sample です」</text>
+<path d="M468 204H156" stroke="#4f86ee" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#t2e)"/>
+
+<text x="310" y="246" fill="#111">③ 道具の一覧をください（list_tools）</text>
+<path d="M152 256H464" stroke="#1d5bd8" stroke-width="2.5" marker-end="url(#t2d)"/>
+<text x="310" y="276" fill="#1d5bd8">hello ／ add ／ search_notes（説明書つき）</text>
+<path d="M468 284H156" stroke="#4f86ee" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#t2e)"/>
+
+<text x="310" y="326" fill="#111">④ search_notes を「MCP」で実行（call_tool）</text>
+<path d="M152 336H464" stroke="#1d5bd8" stroke-width="2.5" marker-end="url(#t2d)"/>
+
+<text x="630" y="362" fill="#111">⑤ メモを読んで探す</text>
+<path d="M472 372H784" stroke="#1d5bd8" stroke-width="2.5" marker-end="url(#t2d)"/>
+<text x="630" y="392" fill="#1d5bd8">3件中1件が一致</text>
+<path d="M788 400H476" stroke="#4f86ee" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#t2e)"/>
+
+<text x="310" y="436" fill="#1d5bd8">⑥ 結果を文章で返す</text>
+<text x="310" y="456" fill="#1d5bd8" font-size="12">「2026-11-10『勉強会の準備』MCP のハンズオン…」</text>
+<path d="M468 468H156" stroke="#4f86ee" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#t2e)"/>
+</g></svg><div class="cap">実線の矢印が「頼む」、点線の矢印が「返事」。①〜③は接続したときに1回だけ、④〜⑥は道具を使うたびに行われる。</div></div>
+
+<p>この流れは、レストランにたとえるとわかりやすくなります。</p>
+<div class="tw"><table class="stack"><thead><tr><th>MCP の手順</th><th>レストランでいうと</th><th>サンプルで起きていること</th></tr></thead><tbody>
+<tr><td>① 起動</td><td>お店を開ける</td><td>クライアントが server.py を立ち上げる</td></tr>
+<tr><td>② あいさつ</td><td>「いらっしゃいませ」</td><td>お互いの名前と、使える機能を確かめ合う</td></tr>
+<tr><td>③ 道具の一覧</td><td>メニューを見せる</td><td>道具の名前・説明・必要な入力（引数）を渡す</td></tr>
+<tr><td>④ 道具の実行</td><td>注文する</td><td>「search_notes を keyword=MCP で」と頼む</td></tr>
+<tr><td>⑤ データを読む</td><td>厨房で調理する</td><td>server.py が notes.json を開いて探す</td></tr>
+<tr><td>⑥ 結果を返す</td><td>料理を出す</td><td>見つかったメモを文章にして返す</td></tr>
+</tbody></table></div>
+<div class="grid3" style="margin-top:14px">
+<div class="card"><h4>クライアント＝お客</h4><p>Claude Code など。メニュー（道具の一覧）を見て、何を頼むかを自分で決めます。</p></div>
+<div class="card"><h4>MCPサーバー＝店員とメニュー</h4><p>server.py。注文を受けて、厨房（データ）から結果を持ってきます。</p></div>
+<div class="card"><h4>データ＝厨房・食材</h4><p>notes.json や hub.db。お客が直接は触らず、必ず店員を通します。</p></div>
+</div>
+
+<h3>いつもの MCP と、今回の MCP の違い</h3>
+<p>普段 Claude につないでいる Notion や PLAUD の MCP は、それぞれの会社が用意した窓口です。今回は、自分のデータ（会議の記録）のための窓口を、自分で作っています。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="いつもはサービス会社が用意したMCPに接続し、今回は自分で用意したMCPに接続する">
+<defs><marker id="t2f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<text x="10" y="26" text-anchor="start" fill="#4a4f5c" font-weight="700">いつも：使う側（つなぐだけ）</text>
+<rect x="10" y="38" width="180" height="56" rx="10" fill="#eef4ff" stroke="#d5def0"/><text x="100" y="71" fill="#0b2f7a">Claude</text>
+<rect x="290" y="38" width="280" height="56" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="430" y="62" fill="#4a4f5c">Notion・PLAUD の MCP</text><text x="430" y="82" fill="#4a4f5c" font-size="12">各社が作って公開している</text>
+<rect x="670" y="38" width="240" height="56" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="790" y="71" fill="#4a4f5c">各社のデータ</text>
+<path d="M192 66H285" stroke="#a9b0bd" stroke-width="3" marker-end="url(#t2f)"/>
+<path d="M572 66H665" stroke="#a9b0bd" stroke-width="3" marker-end="url(#t2f)"/>
+<text x="10" y="146" text-anchor="start" fill="#0b2f7a" font-weight="700">今回：用意する側（窓口から自分で作る）</text>
+<rect x="10" y="158" width="180" height="56" rx="10" fill="#eef4ff" stroke="#d5def0"/><text x="100" y="191" fill="#0b2f7a">Claude</text>
+<rect x="290" y="158" width="280" height="56" rx="10" fill="#0b2f7a"/><text x="430" y="182" fill="#fff">自作の MCP（server.py）</text><text x="430" y="202" fill="#cfe0ff" font-size="12">自分で作って自分のPCで動かす</text>
+<rect x="670" y="158" width="240" height="56" rx="10" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2"/><text x="790" y="191" fill="#0b2f7a">自分のデータ（hub.db）</text>
+<path d="M192 186H285" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#t2f)"/>
+<path d="M572 186H665" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#t2f)"/>
+</g></svg><div class="cap">窓口の形は同じ MCP なので、Claude から見ると Notion の MCP も自作の hub も同じように「道具」として見える。</div></div>
+
+<h3>サンプルを動かしてみる</h3>
+<p>次のコマンドで、図の①〜⑥をそのまま体験できます。client_test.py が Claude Code の代わりになって、サーバーを起動し、道具を呼びます。</p>
+<div class="fig"><pre><code>cd samples/mcp-hello
+
+# stdio 方式（Claude Code と同じつなぎ方）
+../../.venv/bin/python client_test.py</code></pre><div class="cap">手順の詳細と HTTP 方式での試し方は samples/mcp-hello/README.md にまとめている。</div></div>
+<div class="fig"><pre><code>接続先: hello-sample                                  ← ② あいさつの返事
+道具: ['hello', 'add', 'search_notes']                ← ③ メニュー
+
+▶ search_notes({'keyword': 'MCP'})                    ← ④ 注文
+- 2026-11-10 『勉強会の準備』 MCP のハンズオンを30分で行う。会場はオンライン。   ← ⑥ 料理</code></pre><div class="cap">実行結果の一部（hello と add の結果は省略）。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>つなぎ方</th><th>しくみ</th><th>向いている相手</th><th>サンプルでの試し方</th></tr></thead><tbody>
+<tr><td>stdio</td><td>クライアントが server.py を自分で起動し、PC の中で直接やり取りする</td><td>Claude Code、Claude Desktop など PC で動く AI</td><td><code>client_test.py</code></td></tr>
+<tr><td>HTTP</td><td>server.py を先に起動して待ち受け、URL でつなぐ</td><td>ChatGPT など、ネット越しの AI（公開と認証が別途必要）</td><td><code>server.py --http</code> と <code>client_test.py --http</code></td></tr>
+</tbody></table></div>
+
+<h3>MCP の基本</h3>
 <p>MCP（Model Context Protocol）は、AI と道具（データベース、ファイル、外部サービスなど）をつなぐための決まりごとです。家電のコンセントにたとえると、差し込み口の形が決まっているので、どのメーカーの家電でも挿せる、というイメージです。</p>
 <p>このハブでは server.py が MCP サーバーになり、「検索」「期間一覧」「人で引く」の3つの道具を公開します。Claude Code は会話の中で必要だと判断すると、自分でこの道具を呼びます。こちらが「検索して」と毎回指示する必要はありません。</p>
 <div class="grid2">
@@ -529,8 +626,139 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 <div class="card dark"><h4>道具の説明文も「指示書」になる</h4><p>各道具には説明文（docstring）を書いています。Claude はこれを読んで、どの道具をいつ使うかを判断します。「人・会社・過去の経緯に触れる前に必ず使う」と書いておくことで、聞かれる前に自分から検索するようになります。</p></div>
 </div></section>
 
+<section id="t2code" class="band chap"><div class="wrap">
+<span class="no">2-3</span><h2>MCPサーバーの作り方（コード例）</h2><p class="one">「道具にしたい関数」に印を付けて、最後に起動するだけです。</p>
+<p>MCP サーバーというと難しく聞こえますが、Python では普通の関数を書き、その上に <code>@mcp.tool()</code> という印を付けるだけで「AI が呼べる道具」になります。ここでは、いちばん小さな例から始めて、このハブの server.py ができるまでを5つの手順で見ていきます。</p>
+
+<h3>手順1：ライブラリを入れる</h3>
+<p>MCP の公式 Python ライブラリ（<code>mcp</code>）を使います。このハブでは Step 0 で <code>requirements.txt</code> から入れ済みです。</p>
+<div class="fig"><pre><code># 仮想環境に入れる（このハブは導入済み）
+.venv/bin/pip install "mcp[cli]"</code></pre></div>
+
+<h3>手順2：いちばん小さなサーバー（10行）</h3>
+<p>「2つの数を足す」だけの道具を1つ持つサーバーです。MCP サーバーの骨組みはこれで全部です。</p>
+<div class="fig"><pre><code>from mcp.server.mcpserver import MCPServer
+
+mcp = MCPServer(name="hub")          # ① サーバー本体を作る
+
+@mcp.tool()                          # ② この関数を「道具」として公開する
+def add(a: int, b: int) -&gt; int:
+    """2つの数を足す。"""            # ③ AI が読む説明書
+    return a + b
+
+if __name__ == "__main__":
+    mcp.run()                        # ④ 待ち受けを始める（既定は stdio）</code></pre><div class="cap">mcp 2.x の書き方。1.x では 1行目が <code>from mcp.server.fastmcp import FastMCP</code>、2行目が <code>mcp = FastMCP("hub")</code> になる（それ以外は同じ）。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>部品</th><th>役割</th><th>AI からはどう見えるか</th></tr></thead><tbody>
+<tr><td>① MCPServer(name=...)</td><td>サーバー本体。名前は接続先の識別に使う</td><td>「hub」というサーバーとして見える</td></tr>
+<tr><td>② @mcp.tool()</td><td>直下の関数を道具として登録する印</td><td>関数名（add）が道具の名前になる</td></tr>
+<tr><td>型ヒント（a: int）</td><td>引数の種類を決める</td><td>「a と b に整数を入れる」という入力の形になる</td></tr>
+<tr><td>③ docstring</td><td>関数の説明文</td><td>いつ・何のために使う道具かの説明書になる</td></tr>
+<tr><td>④ mcp.run()</td><td>呼び出しを待ち受ける</td><td>AI ツールがこのファイルを起動すると会話が始まる</td></tr>
+</tbody></table></div>
+
+<h3>手順3：本物の道具を1つ作る（get_timeline）</h3>
+<p>次に、hub.db から「期間内の会議の一覧」を返す道具です。中身は SQL で一覧を取り出して、文字列に整えて返しているだけです。<strong>戻り値は AI が読む文章</strong>なので、日付・題名・出所を人が読める形で並べます。</p>
+<div class="fig"><pre><code>import json
+from pathlib import Path
+import ingest                         # Step 1 で作った connect() を使い回す
+
+HERE = Path(__file__).parent
+
+DB_PATH = str(HERE / "hub.db")        # server.py と同じフォルダの hub.db
+
+@mcp.tool()
+def get_timeline(start: str, end: str) -&gt; str:
+    """期間内の会話の一覧（日付・題名・相手）を返す。週次の振り返りに使う。
+
+    start, end: YYYY-MM-DD（end の日も含む）。
+    """
+    rows = ingest.connect(DB_PATH).execute(
+        "SELECT id, happened, title, source, people FROM conversations"
+        " WHERE substr(happened, 1, 10) BETWEEN ? AND ?"
+        " ORDER BY happened", (start, end)).fetchall()
+    if not rows:
+        return f"{start}〜{end} の記録がありません。"     # 無いときは無いと言う
+    lines = []
+    for cid, happened, title, source, people in rows:
+        who = "・".join(json.loads(people or "[]")) or "相手未登録"
+        lines.append(f"- {happened[:10]} 『{title}』 {who}（{source} / 会話ID {cid}）")
+    return f"{start}〜{end}: {len(rows)}件\n" + "\n".join(lines)</code></pre><div class="cap">実際の server.py から、説明に必要な部分だけを抜き出して少し簡略化したもの（断片数の集計などは省略）。</div></div>
+
+<h3>手順4：検索の道具（search_hub）の骨組み</h3>
+<p>いちばん大事な検索の道具は、「キーワード検索」「意味検索」「RRF で合成」「整形して返す」の4つの部品に分けて作っています。部品ごとに関数にしておくと、あとで片方だけ改良しやすくなります。</p>
+<div class="fig"><pre><code>def _keyword(query, n):
+    """キーワード検索：FTS5（trigram）で探し、断片IDを順位順に返す"""
+    q = " OR ".join(f'"{t}"' for t in query.split() if len(t) &gt;= 3)
+    return [r[0] for r in db().execute(
+        "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?"
+        " ORDER BY bm25(chunks_fts) LIMIT ?", (q, n))]
+    # ※ 実物では2文字以下の語を LIKE で補っている
+
+def _vector(query, n):
+    """意味検索：質問をベクトルにして、近い断片IDを順位順に返す"""
+    vec = embed.embed([query], kind="query")[0]       # Voyage AI で座標に
+    return [r[0] for r in db().execute(
+        "SELECT rowid FROM chunks_vec WHERE embedding MATCH ? AND k = ?"
+        " ORDER BY distance", (sqlite_vec.serialize_float32(vec), n))]
+
+def _rrf(*rankings):
+    """RRF：各検索の順位 r ごとに 1/(60+r) を足し合わせる"""
+    score = {}
+    for ranking in rankings:
+        for r, cid in enumerate(ranking, 1):
+            score[cid] = score.get(cid, 0) + 1 / (60 + r)
+    return score
+
+@mcp.tool()
+def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) -&gt; str:
+    """過去の会議・会話を検索する。人・会社・過去の経緯に触れる前に必ず使う。"""
+    score = _rrf(_keyword(query, 50), _vector(query, 50))
+    if not score:
+        return "記録がありません。"
+    best = sorted(score, key=score.get, reverse=True)[:limit]
+    return format_hits(best, since, person)   # 日付・題名・出所を付けて整形</code></pre><div class="cap">骨組みだけを示した簡略版。実物の server.py には、日付・人名の絞り込み、1会議3断片までの制限、意味検索が使えないときの代替、注意書きの付与が入っている。</div></div>
+<div class="card dark"><h4>引数の「= ""」は省略できる印</h4><p><code>since: str = ""</code> のように初期値を書いた引数は、AI が省略してもよい入力になります。<code>query</code> だけが必須で、日付や人名は必要なときだけ AI が付けてきます。</p></div>
+
+<h3>手順5：Claude Code に登録して確かめる</h3>
+<p>登録の方法は2つあります。どちらも結果は同じで、このハブは①の方法で登録済みです。</p>
+<div class="grid2">
+<div class="card"><h4>① .mcp.json に書く</h4><p>プロジェクト直下にファイルを置く方法。Git で共有でき、同じフォルダで開いた人みんなに同じ設定が効きます（2-1 のコード参照）。</p></div>
+<div class="card"><h4>② コマンドで登録する</h4><p>下のコマンドを1回実行すると、①と同じ内容の .mcp.json が作られます。</p></div>
+</div>
+<div class="fig"><pre><code># ② コマンドで登録（-s project で .mcp.json に書き込む）
+claude mcp add hub -s project -- .venv/bin/python server.py
+
+# 登録と承認の状態を確かめる
+claude mcp get hub</code></pre><div class="cap">プロジェクトの MCP サーバーは、安全のため最初に一度だけ利用者の承認が必要（Status が Pending approval と出る）。承認後に Claude Code を開き直すと、道具が使えるようになる。</div></div>
+<p>Claude Code につなぐ前に、プログラムから直接つないで確かめることもできます。今回の動作確認（2-6）はこの方法で行いました。</p>
+<div class="fig"><pre><code># test_mcp.py：Claude Code と同じ方式（stdio）でつないで道具を呼ぶ
+import asyncio
+from mcp.client.stdio import stdio_client, StdioServerParameters
+from mcp.client.session import ClientSession
+
+async def main():
+    server = StdioServerParameters(command=".venv/bin/python", args=["server.py"])
+    async with stdio_client(server) as (r, w):
+        async with ClientSession(r, w) as s:
+            await s.initialize()
+            print([t.name for t in (await s.list_tools()).tools])    # 道具の一覧
+            res = await s.call_tool("get_timeline",
+                                    {"start": "2026-11-18", "end": "2026-12-02"})
+            print(res.content[0].text)                                # 返ってきた文章
+
+asyncio.run(main())</code></pre><div class="cap">実行すると ['search_hub', 'get_timeline', 'get_person'] と、期間内の会議一覧が表示される（hub.db への取り込みが済んでいれば）。</div></div>
+
+<h3>つまずきやすい点</h3>
+<div class="grid2">
+<div class="card warn"><h4>print() を使わない</h4><p>stdio 方式では、標準出力そのものが AI との通信路です。道具の中で <code>print()</code> すると通信が壊れます。途中経過を見たいときは標準エラー出力（<code>print(..., file=sys.stderr)</code>）やログを使います。</p></div>
+<div class="card warn"><h4>ファイルの場所は絶対パスで</h4><p>AI ツールがどのフォルダから server.py を起動するかは決まっていません。hub.db の場所は <code>Path(__file__).parent</code>（server.py のあるフォルダ）を基準に組み立てます。</p></div>
+<div class="card warn"><h4>エラーで止めず、文章で返す</h4><p>道具の中で例外が起きると、AI には「失敗した」としか伝わりません。APIキーが無いなどの想定内の失敗は、「キーワード検索だけの結果です」のように文章で返すと、AI が状況を理解して答えられます。</p></div>
+<div class="card warn"><h4>説明文は AI への指示書</h4><p>docstring が曖昧だと、AI は道具を使うべき場面で使いません。「いつ使うか」「引数の書き方（例: YYYY-MM-DD）」まで具体的に書きます。</p></div>
+</div>
+</div></section>
+
 <section id="t2s3" class="band chap"><div class="wrap">
-<span class="no">2-3</span><h2>検索のしくみ：2つの検索を RRF で合成</h2><p class="one">両方の検索で上位に来た断片ほど、上に並べます。</p>
+<span class="no">2-4</span><h2>検索のしくみ：2つの検索を RRF で合成</h2><p class="one">両方の検索で上位に来た断片ほど、上に並べます。</p>
 <p>search_hub は、同じ質問で「キーワード検索」と「意味検索」を同時に走らせ、それぞれの順位を RRF（Reciprocal Rank Fusion：順位の逆数を足し合わせる方法）で1つにまとめます。点数は「1 ÷（60＋順位）」を、2つの検索の分だけ足したものです。</p>
 <div class="fig"><svg viewBox="0 0 920 270" role="img" aria-label="キーワード検索と意味検索の順位をRRFで合成する例">
 <defs><marker id="t2c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
@@ -559,7 +787,7 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div></section>
 
 <section id="t2s4" class="band chap"><div class="wrap">
-<span class="no">2-4</span><h2>工夫した点</h2><p class="one">日本語の会議録ならではのつまずきに、先回りして手を打ちました。</p>
+<span class="no">2-5</span><h2>工夫した点</h2><p class="one">日本語の会議録ならではのつまずきに、先回りして手を打ちました。</p>
 <div class="grid2">
 <div class="card"><h4>2文字の語も探せるようにした</h4><p>キーワード索引（trigram）は3文字ずつ区切って探すため、「AI」「岡山」のような2文字以下の語に一致しません。2文字以下の語だけは、本文を直接なめる方法（LIKE）で補っています。</p></div>
 <div class="card"><h4>1つの会議に偏らないようにした</h4><p>長い会議は断片が多いので、上位を1つの会議が独占しがちです。1会議あたり最大3断片までに制限し、複数の会議を見比べられるようにしました。</p></div>
@@ -571,7 +799,7 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div></section>
 
 <section id="t2s5" class="band chap"><div class="wrap">
-<span class="no">2-5</span><h2>動作確認</h2><p class="one">本物の会議11件を、仮のベクトルで入れたテスト用DBで確かめました。</p>
+<span class="no">2-6</span><h2>動作確認</h2><p class="one">本物の会議11件を、仮のベクトルで入れたテスト用DBで確かめました。</p>
 <p>APIキーがまだ無いため、本物の hub.db とは別に、テスト用のDBを作りました。中身は本物の会議データで、ベクトルだけ「文字の並びから作った仮のもの」です。そのため、道具が正しく動くかは確認できましたが、意味検索の精度はまだ確認できていません。</p>
 <div class="tw"><table class="stack"><thead><tr><th>確認したこと</th><th>結果</th></tr></thead><tbody>
 <tr><td>取り込み</td><td>11件・1,014断片が、キーワード索引とベクトル索引の両方に登録された</td></tr>
@@ -587,7 +815,7 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div></section>
 
 <section id="t2s6" class="band chap" style="background:var(--soft)"><div class="wrap">
-<span class="no">2-6</span><h2>現在地と次の手順</h2><p class="one">道具は完成。APIキーを入れて取り込めば、本番の精度確認に進めます。</p>
+<span class="no">2-7</span><h2>現在地と次の手順</h2><p class="one">道具は完成。APIキーを入れて取り込めば、本番の精度確認に進めます。</p>
 <div class="tw"><table class="stack"><thead><tr><th>Step</th><th>内容</th><th>状況</th></tr></thead><tbody>
 <tr><td>0 環境準備</td><td>仮想環境・フォルダ・設定ファイル</td><td>完了</td></tr>
 <tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>コード完成・APIキー待ち</td></tr>
