@@ -591,6 +591,63 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 <tr><td>HTTP</td><td>server.py を先に起動して待ち受け、URL でつなぐ</td><td>ChatGPT など、ネット越しの AI（公開と認証が別途必要）</td><td><code>server.py --http</code> と <code>client_test.py --http</code></td></tr>
 </tbody></table></div>
 
+<h3>サーバーだけを手で呼び出してみる（curl）</h3>
+<p>client_test.py も AI も使わずに、サーバーへ直接メッセージを送って動きを確かめる方法です。MCP のやり取りの正体は、<strong>JSON 形式のメッセージ（JSON-RPC）を送り合っているだけ</strong>だとわかります。ターミナルを2つ使います。</p>
+<div class="fig"><pre><code># ターミナル1：サーバーを HTTP で起動（起動したままにする）
+cd samples/mcp-hello
+../../.venv/bin/python server.py --http</code></pre></div>
+<p>ターミナル2で、次の①〜④を<strong>同じターミナルのまま</strong>順に実行します（①で保存した <code>$SID</code> は、そのターミナルの中でしか使えません）。</p>
+<div class="fig"><pre><code># ① あいさつ（initialize）… 返ってきた接続番号を SID に保存する。SID=xxxx と1行出れば成功
+SID=$(curl -s -D - -o /dev/null -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" http://127.0.0.1:8000/mcp -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}' | grep -i mcp-session-id | awk '{print $2}' | tr -d '\r'); echo "SID=$SID"
+
+# ② 準備完了の合図（notifications/initialized）… 202 と出れば成功
+curl -s -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Mcp-Session-Id: $SID" http://127.0.0.1:8000/mcp -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' -w "%{http_code}\n"
+
+# ③ 道具の一覧（tools/list）… hello / add / search_notes が説明つきで返る
+curl -s -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Mcp-Session-Id: $SID" http://127.0.0.1:8000/mcp -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# ④ 道具の実行（tools/call）… search_notes に keyword="MCP" を渡す
+curl -s -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Mcp-Session-Id: $SID" http://127.0.0.1:8000/mcp -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_notes","arguments":{"keyword":"MCP"}}}'</code></pre><div class="cap">終わったらターミナル1で Ctrl+C。サーバー側のターミナルには、送るたびに「POST /mcp … 200 OK」のような受付記録が1行ずつ増える。</div></div>
+<div class="card warn"><h4>①で何も起きないように見えるのは正常</h4><p>①は「接続して、接続番号を変数 SID に保存する」だけなので、画面には <code>SID=c4f1…</code> のような1行しか出ません。中身が見えるのは③（一覧）と④（実行結果）です。</p></div>
+
+<h4 style="margin:22px 0 8px;color:var(--deep)">④ のコマンドを分解すると</h4>
+<div class="fig"><pre><code>curl -s                                            ← HTTP でメッセージを送る（-s は進捗表示を消す）
+  -H "Content-Type: application/json"              ← 「送る中身は JSON です」
+  -H "Accept: application/json, text/event-stream" ← 「返事はこの形式で受け取れます」
+  -H "Mcp-Session-Id: $SID"                        ← ①でもらった接続番号（同じ接続の続きだと伝える）
+  http://127.0.0.1:8000/mcp                        ← 送り先（自分の PC で起動中のサーバー）
+  -d '{...}'                                       ← 送るメッセージ本体（下）</code></pre></div>
+<div class="fig"><pre><code>{
+  "jsonrpc": "2.0",                    ← 決まった書式の名前
+  "id": 3,                             ← 問い合わせ番号（返事にも同じ番号が付く）
+  "method": "tools/call",              ← 「道具を実行して」という依頼
+  "params": {
+    "name": "search_notes",            ← どの道具か
+    "arguments": { "keyword": "MCP" }  ← 道具に渡す引数
+  }
+}</code></pre><div class="cap">いちばん大事なのはこのメッセージ本体。Claude Code が道具を使うときも、裏ではこれと同じものを送っている。</div></div>
+<p>サーバーの中では、次のことが起きています。</p>
+<ol>
+<li>server.py がメッセージを受け取る</li>
+<li><code>tools/call</code> で名前が <code>search_notes</code> なので、同じ名前の関数 <code>search_notes(keyword="MCP")</code> を呼ぶ</li>
+<li>関数が notes.json を開き、「MCP」を含むメモを探す（3件中1件が一致）</li>
+<li>結果を文章にして返す</li>
+</ol>
+<div class="fig"><pre><code>event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"- 2026-11-10 『勉強会の準備』 MCP のハンズオンを30分で行う。…","type":"text"}], …}}</code></pre><div class="cap">返事。"id":3 は「問い合わせ3番への答え」、"text" が関数の返した文章そのもの。</div></div>
+
+<div class="tw"><table class="stack"><thead><tr><th>送ったメッセージ</th><th>意味</th><th>レストランでいうと</th></tr></thead><tbody>
+<tr><td>① initialize</td><td>接続のあいさつ。接続番号をもらう</td><td>いらっしゃいませ</td></tr>
+<tr><td>② notifications/initialized</td><td>準備完了の合図（返事なし）</td><td>席に着いた</td></tr>
+<tr><td>③ tools/list</td><td>道具の一覧をもらう</td><td>メニューを見る</td></tr>
+<tr><td>④ tools/call</td><td>道具を名前と引数つきで呼ぶ</td><td>注文する</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h4>やってみよう：言葉を変える</h4><p>④の <code>"keyword":"MCP"</code> を <code>"keyword":"研修資料"</code> に変えて送ると、別のメモ（2026-11-01『週次定例』）が返ってきます。<code>"name":"hello","arguments":{"name":"伊東"}</code> や <code>"name":"add","arguments":{"a":2,"b":3}</code> で、ほかの道具も呼べます。</p></div>
+<div class="card dark"><h4>Claude Code で使うと</h4><p>「研修資料のメモある？」と聞くと、Claude はメニュー（③）を見て search_notes を選び、引数を {"keyword":"研修資料"} に決めて④と同じメッセージを送ります。返ってきた text を読んで、「11/1 の週次定例のメモにありました」と答えます。</p></div>
+</div>
+
 <h3>MCP の基本</h3>
 <p>MCP（Model Context Protocol）は、AI と道具（データベース、ファイル、外部サービスなど）をつなぐための決まりごとです。家電のコンセントにたとえると、差し込み口の形が決まっているので、どのメーカーの家電でも挿せる、というイメージです。</p>
 <p>このハブでは server.py が MCP サーバーになり、「検索」「期間一覧」「人で引く」の3つの道具を公開します。Claude Code は会話の中で必要だと判断すると、自分でこの道具を呼びます。こちらが「検索して」と毎回指示する必要はありません。</p>
