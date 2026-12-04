@@ -51,26 +51,51 @@ def db():
 # ---- 検索の部品 ----
 
 def _terms(query: str) -> list[str]:
-    """質問を語に分ける（空白・句読点で区切る）。"""
-    return [t for t in re.split(r"[\s、。，．,.!?！？「」『』（）()・/]+", query) if t]
+    """質問を語に分ける。
+    1) 空白・句読点で区切る
+    2) 文章のまま聞かれても探せるよう、英数字・カタカナ・漢字のまとまりでさらに切る
+       （ひらがなは「の」「を」「で」などの助詞が多いので区切りとして扱う）
+       例: 「経理の仕訳をAIで」→ 経理の仕訳をAIで / 経理 / 仕訳 / AI
+    1文字の語は一致しすぎるので使わない。"""
+    out = []
+    for part in re.split(r"[\s、。，．,.!?！？「」『』（）()・/]+", query):
+        if not part:
+            continue
+        out.append(part)
+        out += re.findall(r"[A-Za-z0-9＆&\-]+|[ァ-ヶー]+|[一-龥々〆ヵヶ]+", part)
+    return [t for t in dict.fromkeys(out) if len(t) >= 2]
 
 
 def _keyword(query: str, n: int) -> list[int]:
-    """キーワード検索。3文字以上の語は FTS5（trigram）、2文字以下の語は LIKE で探す。
-    trigram は3文字未満の語に一致しないため（README「つまずきやすい点」）。"""
+    """キーワード検索。
+    候補集め: 3文字以上の語は FTS5（trigram）、2文字の語は LIKE で探す
+             （trigram は3文字未満の語に一致しないため。README「つまずきやすい点」）
+    順位付け: 質問の語を多く含む断片ほど上。同数なら FTS の順位（bm25）を優先する。"""
     terms = _terms(query)
+    if not terms:
+        return []
     long_ = [t for t in terms if len(t) >= 3]
     short = [t for t in terms if len(t) < 3]
+    pool = n * 4
     ids: list[int] = []
     if long_:
         q = " OR ".join('"' + t.replace('"', '""') + '"' for t in long_)
         ids += [r[0] for r in db().execute(
             "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) LIMIT ?",
-            (q, n))]
+            (q, pool))]
     for t in short:
         ids += [r[0] for r in db().execute(
-            "SELECT id FROM chunks WHERE text LIKE ? LIMIT ?", (f"%{t}%", n))]
-    return list(dict.fromkeys(ids))[:n]  # 重複を除いて順序を保つ
+            "SELECT id FROM chunks WHERE text LIKE ? LIMIT ?", (f"%{t}%", pool))]
+    ids = list(dict.fromkeys(ids))  # 重複を除いて順序を保つ
+    if not ids:
+        return []
+    marks = ",".join("?" * len(ids))
+    text = {cid: t.lower() for cid, t in db().execute(
+        f"SELECT id, text FROM chunks WHERE id IN ({marks})", ids)}
+    low = [t.lower() for t in terms]
+    order = {cid: i for i, cid in enumerate(ids)}
+    ids.sort(key=lambda c: (-sum(t in text[c] for t in low), order[c]))
+    return ids[:n]
 
 
 def _vector(query: str, n: int) -> dict[int, float]:
