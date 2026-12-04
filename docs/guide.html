@@ -80,7 +80,7 @@ pre code{background:none;border:0;padding:0;color:inherit}
 
 <div class="tabp" id="step1" role="tabpanel" aria-labelledby="tab-step1">
 <header class="band hero"><div class="wrap">
-<span class="eyebrow">ハンズオン記録｜カンバセーションハブ構築（2026-12-02 時点）</span>
+<span class="eyebrow">ハンズオン記録｜カンバセーションハブ構築（2026-12-04 時点）</span>
 <h1>議事録は「原本」と「索引」に分けて持つ<br>あとから何度でも検索できる会話の倉庫</h1>
 <p class="lead">PLAUD で録音したリアルMTGの議事録を手元のデータベースにため、Claude Code から「前回何を話した？」と聞けるようにする取り組みです。ここまでに、PLAUD から11件の会議を集め、検索用に整える仕組みを作りました。</p>
 <div class="fig"><svg viewBox="0 0 920 300" role="img" aria-label="集める・整える・索引を作る・AIから引くの4層と、現在地">
@@ -96,31 +96,31 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <text x="340" y="134" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">1,014断片</text>
 <text x="340" y="162" fill="#fff" text-anchor="middle" font-size="13">ingest.py</text>
 <text x="340" y="184" fill="#cfe0ff" text-anchor="middle" font-size="13">600字ごとに分割</text>
-<rect x="480" y="70" width="190" height="130" rx="14" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2" stroke-dasharray="6 5"/>
-<text x="575" y="102" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">LAYER 3 索引を作る</text>
-<text x="575" y="134" fill="#0b2f7a" text-anchor="middle" font-size="18" font-weight="700">hub.db</text>
-<text x="575" y="162" fill="#0b2f7a" text-anchor="middle" font-size="13">キーワード＋ベクトル</text>
-<text x="575" y="184" fill="#4a4f5c" text-anchor="middle" font-size="13">（実行待ち）</text>
-<rect x="715" y="70" width="195" height="130" rx="14" fill="#f6f8fc" stroke="#a9b0bd" stroke-width="2"/>
-<text x="812" y="102" fill="#4a4f5c" text-anchor="middle" font-size="13" font-weight="700">LAYER 4 AIから引く</text>
-<text x="812" y="134" fill="#4a4f5c" text-anchor="middle" font-size="18" font-weight="700">server.py</text>
-<text x="812" y="162" fill="#4a4f5c" text-anchor="middle" font-size="13">Claude Code に接続</text>
-<text x="812" y="184" fill="#4a4f5c" text-anchor="middle" font-size="13">（Step 2）</text>
+<rect x="480" y="70" width="190" height="130" rx="14" fill="#0b2f7a"/>
+<text x="575" y="102" fill="#9cc0ff" text-anchor="middle" font-size="13" font-weight="700">LAYER 3 索引を作る</text>
+<text x="575" y="134" fill="#fff" text-anchor="middle" font-size="18" font-weight="700">hub.db</text>
+<text x="575" y="162" fill="#fff" text-anchor="middle" font-size="13">キーワード＋ベクトル</text>
+<text x="575" y="184" fill="#cfe0ff" text-anchor="middle" font-size="13">1,014件 登録済み</text>
+<rect x="715" y="70" width="195" height="130" rx="14" fill="#eef4ff" stroke="#1d5bd8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="812" y="102" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">LAYER 4 AIから引く</text>
+<text x="812" y="134" fill="#0b2f7a" text-anchor="middle" font-size="18" font-weight="700">server.py</text>
+<text x="812" y="162" fill="#0b2f7a" text-anchor="middle" font-size="13">検索の精度確認済み</text>
+<text x="812" y="184" fill="#4a4f5c" text-anchor="middle" font-size="13">（MCP 承認待ち）</text>
 <path d="M202 135H240" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah)"/>
-<path d="M437 135H475" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah)"/>
-<path d="M672 135H710" stroke="#a9b0bd" stroke-width="3" marker-end="url(#ah)"/>
-<path d="M455 228V214" stroke="#d97a00" stroke-width="2"/>
-<rect x="370" y="228" width="170" height="34" rx="17" fill="#fff4e5" stroke="#f3d6ad"/>
-<text x="455" y="250" fill="#8a4b00" text-anchor="middle" font-size="14" font-weight="700">いまここ（Step 1）</text>
+<path d="M437 135H475" stroke="#1d5bd8" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M672 135H710" stroke="#1d5bd8" stroke-width="3" class="flow" marker-end="url(#ah)"/>
+<path d="M812 228V204" stroke="#d97a00" stroke-width="2"/>
+<rect x="712" y="228" width="200" height="34" rx="17" fill="#fff4e5" stroke="#f3d6ad"/>
+<text x="812" y="250" fill="#8a4b00" text-anchor="middle" font-size="14" font-weight="700">いまここ（Step 2 の最後）</text>
 <text x="105" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 完了</text>
-<text x="340" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 仕組み完成</text>
-<text x="575" y="40" fill="#8a4b00" text-anchor="middle" font-size="13" font-weight="700">APIキー待ち</text>
-<text x="812" y="40" fill="#4a4f5c" text-anchor="middle" font-size="13" font-weight="700">→ Step 2 タブへ</text>
-</g></svg><div class="cap">カンバセーションハブの4つの層と進み具合。濃紺は完了、点線はコード完成・実行待ち、グレーは未着手。</div></div>
+<text x="340" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 完了</text>
+<text x="575" y="40" fill="#1d5bd8" text-anchor="middle" font-size="13" font-weight="700">✓ 完了（2026-12-04）</text>
+<text x="812" y="40" fill="#8a4b00" text-anchor="middle" font-size="13" font-weight="700">→ 詳しくは Step 2 タブ</text>
+</g></svg><div class="cap">カンバセーションハブの4つの層と進み具合。濃紺は完了、点線は仕上げ待ち（Claude Code での接続の承認）。</div></div>
 <div class="key">
 <div><b>1</b><span><strong>原本は書き換えず保管し、索引はいつでも作り直す。</strong>分割の長さや埋め込みモデルを変えても、原本から入れ直せば済みます。</span></div>
 <div><b>2</b><span><strong>JSONそのものではなく「断片」をベクトル化する。</strong>会議を600字前後に切り、1枚ずつ「意味の住所」を付けます。</span></div>
-<div><b>3</b><span><strong>残りは APIキーを入れて取り込みを実行するだけ。</strong>11件・1,014断片が検索できる状態になります。</span></div>
+<div><b>3</b><span><strong>Step 1 は完了。11件・1,014断片が検索できる状態に。</strong>2026-12-04 に本番の取り込みを実行し、キーワード索引とベクトル索引の両方に登録しました。</span></div>
 </div>
 </div></header>
 
@@ -221,7 +221,7 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <text x="828" y="128" text-anchor="middle" fill="#111">chunks</text>
 <text x="828" y="156" text-anchor="middle" fill="#111">chunks_fts</text>
 <text x="828" y="184" text-anchor="middle" fill="#111">chunks_vec</text>
-</g></svg><div class="cap">①読む → ②分割 → ③ベクトル化 → ④登録。①②は動作確認済み、③④は APIキーを入れてから実行します。</div></div>
+</g></svg><div class="cap">①読む → ②分割 → ③ベクトル化 → ④登録。2026-12-04 に①〜④をすべて実行し、1,014断片を登録した。</div></div>
 <div class="tw"><table class="stack"><thead><tr><th>もの</th><th>たとえ</th><th>中身</th></tr></thead><tbody>
 <tr><td>原本 JSON</td><td>棚にしまった議事録の原本</td><td>inbox/plaud/ に11ファイル</td></tr>
 <tr><td>断片</td><td>原本から作った情報カード</td><td>1枚600字前後、1,014枚</td></tr>
@@ -252,24 +252,24 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <div class="card"><h4>Claude Code から直接読める</h4><p>ローカルで動く Claude Code から、そのまま検索の道具として使えます。</p></div>
 </div>
 <div class="card warn" style="margin-top:14px"><h4>Voyage AI は文章を外部に送る</h4><p>ベクトル化のときに断片の全文が Voyage AI に送られます。相手の発言も含まれます。外に出したくない場合は <code>.env</code> を <code>HUB_EMBED=local</code>（手元モデル Ruri v3）に切り替えます。その場合は schema.sql の次元数を 768 にして作り直します。</p></div>
+<div class="card warn" style="margin-top:14px"><h4>Voyage AI は支払い方法を登録しないと、ほぼ使えない</h4><p>APIキーだけでは「1分に3回・1万トークンまで」という強い制限がかかり、1,014断片の取り込みは途中で止まりました（DB には何も書き込まれない作りなので被害なし）。カードを登録すると制限が上がり、取り込みは1回で完了しました。登録後も Voyage series 3 は2億トークンまで無料なので、今回の約70万トークンは無料枠に収まる見込みです。</p><ol><li>dashboard.voyageai.com の Billing → Preferences で会社名・住所を入力（これが無いとカード登録ボタンが押せない）</li><li>Overview の「Add payment details」でカードを登録</li><li>Budget limits で月の上限額を決めておく（使いすぎ防止）</li><li>数分待ってから取り込みを実行する</li></ol></div>
 </div></section>
 
 <section id="s6" class="band chap"><div class="wrap">
-<span class="no">6</span><h2>現在地と次の手順</h2><p class="one">Step 1 の最後、本番の取り込みの直前で止まっています。</p>
+<span class="no">6</span><h2>現在地と次の手順</h2><p class="one">Step 1 は完了。Step 2 も最後の仕上げ（接続の承認）を残すだけです。</p>
 <div class="tw"><table class="stack"><thead><tr><th>Step</th><th>内容</th><th>状況</th></tr></thead><tbody>
 <tr><td>0 環境準備</td><td>仮想環境・フォルダ・設定ファイル・方式決定</td><td>完了</td></tr>
 <tr><td>データ収集</td><td>PLAUD から11件（文字起こし＋要約）</td><td>完了</td></tr>
-<tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>コード完成・APIキー待ち</td></tr>
-<tr><td>2 検索とMCP</td><td>server.py を作り接続。テスト10問中8問で正解が上位3件</td><td>コード完成・実データでの精度確認待ち（Step 2 タブ）</td></tr>
+<tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>完了（2026-12-04、11件・1,014断片）</td></tr>
+<tr><td>2 検索とMCP</td><td>server.py を作り接続。テスト質問で精度を確認</td><td>精度確認済み・Claude Code での承認待ち（Step 2 タブ）</td></tr>
 <tr><td>3 人物テーブル</td><td>名刺CSVで人物表を作り、話者を実名に紐づける</td><td>未着手</td></tr>
 <tr><td>4 規則とスキル</td><td>CLAUDE.md の規則と既存スキルからの参照</td><td>未着手</td></tr>
 <tr><td>5 自動化</td><td>PLAUD の新しい録音を毎晩自動で取り込む</td><td>未着手</td></tr>
 </tbody></table></div>
 <h3>次にやること</h3>
 <ol>
-<li><code>.env</code> の <code>VOYAGE_API_KEY=</code> にキーを入れる（https://dashboard.voyageai.com で発行）</li>
-<li>取り込みを実行して Step 1 を完了する</li>
-<li>Claude Code から検索して精度を確かめる（server.py は作成済み。詳しくは <a href="#step2">Step 2 タブ</a>）</li>
+<li>MCP の「hub」を承認し、Claude Code から検索できるようにする（詳しくは <a href="#step2">Step 2 タブ</a>）</li>
+<li>Step 3：名刺CSVで人物表を作り、話者を実名に紐づける</li>
 </ol>
 <div class="fig"><pre><code># 分割結果の件数だけ確認（DB・APIを使わない）
 .venv/bin/python ingest.py inbox/ --dry-run
@@ -441,13 +441,13 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 </div>
 <div class="card dark" style="margin-top:14px"><h4>おすすめの進め方</h4><p>このまま Step 2 で MCP の接続口を作り、Step 5 で Notion への同期を足します。Claude 以外のツールから本格的に使いたくなった時点で、索引と MCP サーバーをクラウドに移します。元データが正本なので、移行は「作り直し」で済みます。</p></div>
 
-<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-02 時点）と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（Q1 の図・表の発言はイメージ例です）。</p>
+<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-04 時点）と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（Q1 の図・表の発言はイメージ例です）。</p>
 </div></section>
 </div><!-- /step1 -->
 
 <div class="tabp" id="step2" role="tabpanel" aria-labelledby="tab-step2" hidden>
 <header class="band hero"><div class="wrap">
-<span class="eyebrow">Step 2｜検索とMCP（2026-12-02 時点）</span>
+<span class="eyebrow">Step 2｜検索とMCP（2026-12-04 時点）</span>
 <h1>ためた会議を、AIが自分で探しに行ける<br>3つの検索の道具を Claude Code に</h1>
 <p class="lead">Step 1 で作った索引（hub.db）を、Claude Code から使えるようにする段階です。server.py に「検索する」「期間で一覧を出す」「人で引く」の3つの道具を作り、MCP という共通の規格で Claude Code につなぎました。</p>
 <div class="fig"><svg viewBox="0 0 920 300" role="img" aria-label="質問がClaude Code、server.py、hub.dbへと流れ、日付と出所つきの断片が戻ってくる流れ">
@@ -487,7 +487,7 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre><div class="c
 <div class="key">
 <div><b>1</b><span><strong>MCP は AI と道具をつなぐ共通の差し込み口。</strong>一度作れば、Claude Code 以外の MCP 対応ツールからも同じ道具を呼べます。</span></div>
 <div><b>2</b><span><strong>検索はキーワードと意味の「合わせ技」。</strong>2つの検索の順位を RRF という方法で合成し、固有名詞にも言い換えにも強くしました。</span></div>
-<div><b>3</b><span><strong>道具は完成、残りは本物のベクトルでの精度確認。</strong>いまは仮のベクトルで動作を確認済み。APIキーを入れて取り込めば本番です。</span></div>
+<div><b>3</b><span><strong>本物のデータで精度を確認済み。残りは接続の承認だけ。</strong>文章で聞いても当たるよう検索を改良し、記録にない質問には注意書きが付くことも確かめました。</span></div>
 </div>
 </div></header>
 
@@ -942,15 +942,17 @@ asyncio.run(main())</code></pre><div class="cap">実行すると ['search_hub', 
 <div class="card"><h4>2文字の語も探せるようにした</h4><p>キーワード索引（trigram）は3文字ずつ区切って探すため、「AI」「岡山」のような2文字以下の語に一致しません。2文字以下の語だけは、本文を直接なめる方法（LIKE）で補っています。</p></div>
 <div class="card"><h4>1つの会議に偏らないようにした</h4><p>長い会議は断片が多いので、上位を1つの会議が独占しがちです。1会議あたり最大3断片までに制限し、複数の会議を見比べられるようにしました。</p></div>
 <div class="card"><h4>日付・人名で絞り込める</h4><p>「この日以降」「この人が出てくる会議」で絞れます。絞り込むと候補が減るので、そのときは候補を通常の4倍（200件）取ってから絞っています。</p></div>
+<div class="card"><h4>文章のまま聞いても当たるようにした</h4><p>「経理の仕訳をAIで」のような文は、そのままでは1つの長い語として探してしまい、キーワード検索に当たりません。漢字・カタカナ・英数字のまとまりで「経理／仕訳／AI」と切り、ひらがな（の・を・で などの助詞）は区切りとして扱います。順位は「質問の語をいくつ含むか」で付けます。</p></div>
 <div class="card"><h4>APIキーが無くても止まらない</h4><p>意味検索が使えないとき（APIキー未設定、通信エラーなど）は、エラーにせずキーワード検索だけで結果を返し、その旨を注意書きで伝えます。</p></div>
 </div>
-<div class="card warn" style="margin-top:14px"><h4>意味検索は「必ず何か返す」</h4><p>意味検索は、まったく関係のない質問でも「一番近いもの」を返してしまいます。テストで、存在しない語を検索しても無関係な断片が出ることがわかりました。そこで、キーワードで1件も一致しないときは「関係が薄い可能性があります」と注意を付け、意味の近さ（距離）も表示するようにしました。距離で足切りする設定（<code>HUB_MAX_DIST</code>）も用意済みで、値は本物のベクトルを見てから決めます。</p></div>
+<div class="card warn" style="margin-top:14px"><h4>意味検索は「必ず何か返す」</h4><p>意味検索は、まったく関係のない質問でも「一番近いもの」を返してしまいます。テストで、存在しない語を検索しても無関係な断片が出ることがわかりました。そこで、キーワードで1件も一致しないときは「関係が薄い可能性があります」と注意を付け、意味の近さ（距離）も表示するようにしました。距離で足切りする設定（<code>HUB_MAX_DIST</code>）も用意しましたが、本物のデータで確かめた結果、<strong>使わないことにしました</strong>（理由は 2-6）。</p></div>
 <div class="card warn" style="margin-top:14px"><h4>ライブラリの名前が変わっていた</h4><p>MCP の Python ライブラリは 2.x で、以前の <code>FastMCP</code> が <code>MCPServer</code> という名前に変わっていました。ネットの解説記事は古い書き方が多いので、手元のライブラリで実際に確かめてから書いています。</p></div>
 </div></section>
 
 <section id="t2s5" class="band chap"><div class="wrap">
-<span class="no">2-6</span><h2>動作確認</h2><p class="one">本物の会議11件を、仮のベクトルで入れたテスト用DBで確かめました。</p>
-<p>APIキーがまだ無いため、本物の hub.db とは別に、テスト用のDBを作りました。中身は本物の会議データで、ベクトルだけ「文字の並びから作った仮のもの」です。そのため、道具が正しく動くかは確認できましたが、意味検索の精度はまだ確認できていません。</p>
+<span class="no">2-6</span><h2>動作確認</h2><p class="one">仮のベクトルで動きを確かめ、本物のベクトルで精度を確かめました。</p>
+<p>確認は2段階で行いました。まず APIキーが無い段階で、本物の会議データに「文字の並びから作った仮のベクトル」を付けたテスト用DBで、道具が正しく動くかを確かめました（①）。次に、Voyage AI で本番の取り込みを済ませた hub.db で、検索の精度を確かめました（②）。</p>
+<h3>① 道具の動作確認（仮のベクトル）</h3>
 <div class="tw"><table class="stack"><thead><tr><th>確認したこと</th><th>結果</th></tr></thead><tbody>
 <tr><td>取り込み</td><td>11件・1,014断片が、キーワード索引とベクトル索引の両方に登録された</td></tr>
 <tr><td>3文字以上の語で検索</td><td>キーワードと意味の両方で一致した断片が上位に来た</td></tr>
@@ -962,32 +964,64 @@ asyncio.run(main())</code></pre><div class="cap">実行すると ['search_hub', 
 <tr><td>MCP として接続</td><td>Claude Code と同じ方式で起動し、3つの道具が見え、呼び出せた</td></tr>
 <tr><td>APIキーなしで検索</td><td>止まらずに、キーワード検索だけで結果が返った</td></tr>
 </tbody></table></div>
+<h3>② 検索の精度確認（本物のベクトル・2026-12-04）</h3>
+<p>README のテスト質問の考え方（固有名詞・あいまい・2文字語・記録なし）に沿って、実際に検索しました。</p>
+<div class="tw"><table class="stack"><thead><tr><th>質問</th><th>種類</th><th>結果</th></tr></thead><tbody>
+<tr><td>議事録 自動化</td><td>キーワード</td><td>◎ その話題を扱った会議（11-26）が上位を占めた</td></tr>
+<tr><td>経理の仕訳をAIで</td><td>文章・あいまい</td><td>◎ 該当のヒアリング（12-01）が1〜3位</td></tr>
+<tr><td>ピックルボール</td><td>固有名詞</td><td>◎ 話題に出た2つの会議が上位</td></tr>
+<tr><td>岡山／入札</td><td>2文字の語</td><td>○ その言葉が出てくる会議が上位</td></tr>
+<tr><td>人が採れない、採用に困っている</td><td>文章・言い換え</td><td>○ 採用・人材の話をした会議が上位</td></tr>
+<tr><td>火星旅行のロケット燃料</td><td>記録なし</td><td>○ 「関係が薄い可能性」の注意付きで返った</td></tr>
+</tbody></table></div>
+<div class="card warn" style="margin-top:14px"><h4>見つかった問題と改良：文章で聞くとキーワード検索が空振りしていた</h4><p>最初の版では「Facebookで集客」「経理の仕訳をAIで」のように文章で聞くと、文全体を1語として探していたため、キーワード検索が1件も当たらず、意味検索だけに頼っていました。語に分ける処理（2-5）を入れたあとは、文章で聞いてもキーワードと意味の両方で当たるようになりました。</p></div>
+<h3>距離で足切りしない、と決めた理由</h3>
+<p>意味検索の「距離」（小さいほど近い）を、関係のある結果と、記録にない質問の結果で比べました。</p>
+<div class="fig"><svg viewBox="0 0 920 210" role="img" aria-label="関係のある結果の距離0.89〜1.16と、記録にない質問の距離1.09〜1.15が重なっている">
+<g font-size="13">
+<rect x="655" y="30" width="134" height="110" fill="#fff4e5"/>
+<text x="722" y="24" text-anchor="middle" fill="#8a4b00" font-weight="700">重なり</text>
+<line x1="120" y1="150" x2="900" y2="150" stroke="#a9b0bd" stroke-width="1.5"/>
+<g fill="#4a4f5c" text-anchor="middle"><text x="120" y="172">0.85</text><text x="343" y="172">0.95</text><text x="566" y="172">1.05</text><text x="789" y="172">1.15</text><text x="900" y="172">1.20</text></g>
+<text x="10" y="64" fill="#0b2f7a" font-weight="700">関係のある結果</text>
+<rect x="209" y="48" width="602" height="26" rx="6" fill="#1d5bd8"/>
+<text x="220" y="66" fill="#fff">0.89 〜 1.16</text>
+<text x="10" y="114" fill="#4a4f5c" font-weight="700">記録にない質問</text>
+<rect x="655" y="98" width="134" height="26" rx="6" fill="#a9b0bd"/>
+<text x="666" y="116" fill="#fff">1.09 〜 1.15</text>
+<text x="10" y="200" fill="#8a4b00" font-weight="700">記録にない質問の範囲が、関係のある結果の範囲にすっぽり入っている。どこで線を引いても正しい結果まで消える</text>
+</g></svg><div class="cap">実測値（2026-12-04、voyage-3.5、L2距離。小さいほど意味が近い）。</div></div>
+<p>距離の範囲が重なっていたため、<code>HUB_MAX_DIST</code> は設定しないことにしました。代わりに「キーワードで1件も当たらないときは注意書きを付け、距離も見せる」いまの方式を続け、最終的な判断は内容を読んだ Claude に任せます。データが増えて傾向が変わったら、また測り直します。</p>
 </div></section>
 
 <section id="t2s6" class="band chap" style="background:var(--soft)"><div class="wrap">
-<span class="no">2-7</span><h2>現在地と次の手順</h2><p class="one">道具は完成。APIキーを入れて取り込めば、本番の精度確認に進めます。</p>
+<span class="no">2-7</span><h2>現在地と次の手順</h2><p class="one">検索の精度確認まで完了。残りは Claude Code での接続の承認だけです。</p>
 <div class="tw"><table class="stack"><thead><tr><th>Step</th><th>内容</th><th>状況</th></tr></thead><tbody>
 <tr><td>0 環境準備</td><td>仮想環境・フォルダ・設定ファイル</td><td>完了</td></tr>
-<tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>コード完成・APIキー待ち</td></tr>
-<tr><td>2 検索とMCP</td><td>server.py の3つの道具、Claude Code への接続</td><td>コード完成・仮ベクトルで動作確認済み</td></tr>
+<tr><td>1 取り込み</td><td>分割・ベクトル化して hub.db に登録</td><td>完了（2026-12-04、11件・1,014断片）</td></tr>
+<tr><td>2 検索とMCP</td><td>server.py の3つの道具、Claude Code への接続</td><td>精度確認済み・「hub」の承認待ち</td></tr>
 <tr><td>3 人物テーブル</td><td>名刺CSVで人物表を作り、get_person を充実させる</td><td>未着手</td></tr>
 <tr><td>4 規則とスキル</td><td>CLAUDE.md の規則と既存スキルからの参照</td><td>未着手</td></tr>
 <tr><td>5 自動化</td><td>新しい録音の自動取り込み</td><td>未着手</td></tr>
 </tbody></table></div>
 <h3>次にやること</h3>
 <ol>
-<li><code>.env</code> に <code>VOYAGE_API_KEY</code> を入れる</li>
-<li>本番の取り込みを実行する（Step 1 完了）</li>
-<li>Claude Code を開き直し、MCP の「hub」がつながっていることを確かめる</li>
-<li>README のテスト質問（固有名詞・あいまい・2文字語・期間・記録なし）で精度を確かめる</li>
-<li>意味検索だけで当たった断片の距離を見て、足切りの値（<code>HUB_MAX_DIST</code>）を決める</li>
+<li><s>APIキーを入れ、Voyage AI に支払い方法を登録する</s>（完了）</li>
+<li><s>本番の取り込みを実行する</s>（完了：11件・1,014断片）</li>
+<li><s>テスト質問で精度を確かめ、足切りの距離を決める</s>（完了：足切りは使わない）</li>
+<li>MCP の「hub」を承認する：ターミナルでこのフォルダから <code>claude</code> を起動し、hub の利用を許可する</li>
+<li>新しいセッションを開き、「11月にAI人材について話した会議は？」のように聞いて、Claude が search_hub を呼ぶことを確かめる</li>
+<li>Step 3（人物テーブル）へ進む</li>
 </ol>
-<div class="fig"><pre><code># 本番の取り込み
-.venv/bin/python ingest.py inbox/
+<div class="fig"><pre><code># hub の登録と承認の状態を確かめる（Pending approval なら未承認）
+claude mcp get hub
 
-# MCP サーバーを手で起動して確かめる（通常は Claude Code が自動で起動する）
-.venv/bin/python server.py</code></pre><div class="cap">server.py は単体で起動すると入力待ちになる（Ctrl+C で終了）。普段は Claude Code に任せればよい。</div></div>
-<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-02 時点）、server.py と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（返し方の例・RRF の例はイメージです）。</p>
+# このフォルダで Claude Code を起動して承認する
+claude
+
+# 新しい会議を足したら、取り込みをもう一度（取り込み済みは skip）
+.venv/bin/python ingest.py inbox/</code></pre><div class="cap">server.py は単体で起動すると入力待ちになる（Ctrl+C で終了）。普段は Claude Code に任せればよい。</div></div>
+<p class="src">出所：本プロジェクト（conversation-hub-sample）のハンズオン作業記録（2026-12-04 時点）、server.py と README.md の仕様を要約・再構成。会議の本文や参加者の情報は載せていません（返し方の例・RRF の例はイメージです）。</p>
 </div></section>
 </div><!-- /step2 -->
 
