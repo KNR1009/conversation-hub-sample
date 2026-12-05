@@ -1733,33 +1733,34 @@ rm hub.db &amp;&amp; .venv/bin/python ingest.py inbox/</code></pre></div>
 <div class="tabp" id="stepbuild" role="tabpanel" aria-labelledby="tab-stepbuild" hidden>
 <header class="band hero"><div class="wrap">
 <span class="eyebrow">構築編｜進行中（2026-12-05 時点）</span>
-<h1>会議だけのハブに<br>資料と AI ログを足していく</h1>
-<p class="lead">応用編の方針に沿って、ローカル（自分の Mac）で実際に組み立てている記録です。いまは ①〜③ まで終わり、会議・資料・AI ログの3種類が1つのハブに入りました。途中で見つかった課題も、そのまま載せています。</p>
-<div class="fig"><svg viewBox="0 0 920 210" role="img" aria-label="構築の8段階のうち①から③が完了し、④以降が未着手であることを示す進捗図">
+<h1>4種類の記録を1つのハブに入れ<br>Gemini からも呼び出せた</h1>
+<p class="lead">応用編の方針に沿って、ローカル（自分の Mac）で実際に組み立てている記録です。会議・資料・AI ログ・メールの4種類が1つのハブに入り、Claude Code に加えて Gemini CLI からも同じハブを検索できるようになりました。途中で見つかった課題と、その直し方もそのまま載せています。</p>
+<div class="fig"><svg viewBox="0 0 920 210" role="img" aria-label="構築の段階のうち①②③、課題の対応、④Gmail、⑦Geminiとの接続が完了し、⑤採点と⑧公開が残り、⑥毎日化は今回見送ったことを示す進捗図">
 <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
 <g font-size="13" text-anchor="middle">
 <rect x="10" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="60" y="58" font-weight="700" fill="#fff">① 種類</text><text x="60" y="78" fill="#dbe7ff" font-size="12">列を足す</text><text x="60" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
 <rect x="124" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="174" y="58" font-weight="700" fill="#fff">② 資料</text><text x="174" y="78" fill="#dbe7ff" font-size="12">登壇・会社紹介</text><text x="174" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
-<rect x="238" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="288" y="58" font-weight="700" fill="#fff">③ AI ログ</text><text x="288" y="78" fill="#dbe7ff" font-size="12">34セッション</text><text x="288" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
-<rect x="352" y="30" width="100" height="74" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="402" y="58" font-weight="700" fill="#8a4b00">課題の対応</text><text x="402" y="78" fill="#8a4b00" font-size="12">又聞きの記録</text><text x="402" y="95" fill="#8a4b00" font-size="12">次にやる</text>
-<rect x="466" y="30" width="100" height="74" rx="10" fill="#fff" stroke="#a9b0bd"/><text x="516" y="58" font-weight="700" fill="#4a4f5c">④ Gmail</text><text x="516" y="78" fill="#4a4f5c" font-size="12">1か月分</text>
-<rect x="580" y="30" width="100" height="74" rx="10" fill="#fff" stroke="#a9b0bd"/><text x="630" y="58" font-weight="700" fill="#4a4f5c">⑤ 採点</text><text x="630" y="78" fill="#4a4f5c" font-size="12">テスト10問</text>
-<rect x="694" y="30" width="100" height="74" rx="10" fill="#fff" stroke="#a9b0bd"/><text x="744" y="58" font-weight="700" fill="#4a4f5c">⑥ 毎日化</text><text x="744" y="78" fill="#4a4f5c" font-size="12">夜に自動</text>
-<rect x="808" y="30" width="102" height="74" rx="10" fill="#fff" stroke="#a9b0bd"/><text x="859" y="58" font-weight="700" fill="#4a4f5c">⑦⑧ 接続</text><text x="859" y="78" fill="#4a4f5c" font-size="12">他の AI へ</text>
+<rect x="238" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="288" y="58" font-weight="700" fill="#fff">③ AI ログ</text><text x="288" y="78" fill="#dbe7ff" font-size="12">＋又聞き対策</text><text x="288" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
+<rect x="352" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="402" y="58" font-weight="700" fill="#fff">④ Gmail</text><text x="402" y="78" fill="#dbe7ff" font-size="12">1か月分</text><text x="402" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
+<rect x="466" y="30" width="100" height="74" rx="10" fill="#0b2f7a"/><text x="516" y="58" font-weight="700" fill="#fff">⑦ 接続</text><text x="516" y="78" fill="#dbe7ff" font-size="12">Gemini CLI</text><text x="516" y="95" fill="#9cc0ff" font-size="12">✓ 完了</text>
+<rect x="580" y="30" width="100" height="74" rx="10" fill="#fff" stroke="#1d5bd8"/><text x="630" y="58" font-weight="700" fill="#0b2f7a">⑤ 採点</text><text x="630" y="78" fill="#4a4f5c" font-size="12">テスト10問</text><text x="630" y="95" fill="#1d5bd8" font-size="12">次にやる</text>
+<rect x="694" y="30" width="100" height="74" rx="10" fill="#fff" stroke="#a9b0bd"/><text x="744" y="58" font-weight="700" fill="#4a4f5c">⑧ 公開</text><text x="744" y="78" fill="#4a4f5c" font-size="12">ChatGPT・Web</text>
+<rect x="808" y="30" width="102" height="74" rx="10" fill="#f6f8fc" stroke="#a9b0bd" stroke-dasharray="4 4"/><text x="859" y="58" font-weight="700" fill="#a9b0bd">⑥ 毎日化</text><text x="859" y="78" fill="#a9b0bd" font-size="12">今回は見送り</text>
 </g>
-<g stroke="#1d5bd8" stroke-width="2" marker-end="url(#b1)"><path d="M110 67H122"/><path d="M224 67H236"/><path d="M338 67H350"/><path d="M452 67H464" stroke="#a9b0bd"/><path d="M566 67H578" stroke="#a9b0bd"/><path d="M680 67H692" stroke="#a9b0bd"/><path d="M794 67H806" stroke="#a9b0bd"/></g>
+<g stroke="#1d5bd8" stroke-width="2" marker-end="url(#b1)"><path d="M110 67H122"/><path d="M224 67H236"/><path d="M338 67H350"/><path d="M452 67H464"/><path d="M566 67H578"/><path d="M680 67H692" stroke="#a9b0bd"/></g>
 <g font-size="13" text-anchor="middle">
-<rect x="10" y="130" width="328" height="56" rx="10" fill="#eef4ff" stroke="#4f86ee"/><text x="174" y="153" font-weight="700" fill="#0b2f7a">ハブの中身：50件・2009断片</text><text x="174" y="174" fill="#4a4f5c" font-size="12">会議 11 ／ 資料 5 ／ AI ログ 34</text>
-<text x="630" y="164" fill="#4a4f5c">すべて自分の Mac の中（段階1）で進めています</text>
+<rect x="10" y="130" width="442" height="56" rx="10" fill="#eef4ff" stroke="#4f86ee"/><text x="231" y="153" font-weight="700" fill="#0b2f7a">ハブの中身：121件・2482断片</text><text x="231" y="174" fill="#4a4f5c" font-size="12">会議 11 ／ 資料 5 ／ AI ログ 33 ／ メール 72</text>
+<text x="690" y="153" fill="#4a4f5c">呼び出せる AI：Claude Code・Gemini CLI</text>
+<text x="690" y="174" fill="#4a4f5c" font-size="12">すべて自分の Mac の中（段階1）</text>
 </g>
-</svg><div class="cap">番号は応用編 A-7 の進め方に対応。①〜③ は 2026-12-05 に実施。</div></div>
+</svg><div class="cap">番号は応用編 A-7 の進め方に対応。いずれも 2026-12-05 に実施。毎日の自動化（⑥）は、このフェーズでは行わないことにしました。</div></div>
 <div class="key">
-<div><b>1</b><span><strong>作り直さずに広げられた。</strong>表に「種類」の列を1つ足しただけで、取り込みも検索も今までの仕組みのまま動いています。</span></div>
-<div><b>2</b><span><strong>種類ごとに「集める」部分だけを足した。</strong>資料は PDF の読み取り、AI ログは専用の抜き出しスクリプト。どちらも最後は同じ ingest.py に流れます。</span></div>
-<div><b>3</b><span><strong>入れてみて初めて分かる課題がある。</strong>AI ログには「ハブが答えた内容」も入るため、又聞きの記録が元の記録より上に出ることが分かりました（B-6）。</span></div>
+<div><b>1</b><span><strong>作り直さずに広げられた。</strong>表に「種類」の列を1つ足し、種類ごとに「読み込む処理」を足しただけで、取り込みも検索も今までの仕組みのまま動いています。</span></div>
+<div><b>2</b><span><strong>入れる前に「捨てるもの」を決めるのが大事。</strong>AI ログはツールの出力、メールは引用・署名・一斉送信。どちらも9割以上を捨てて、本人の言葉だけを残しました。</span></div>
+<div><b>3</b><span><strong>MCP にしておけば、つなぐ先を増やすのは設定だけ。</strong>Gemini CLI には1行のコマンドで登録できました。つまずいたのはハブ側ではなく、Gemini 側のログインの仕組みでした（B-6）。</span></div>
 </div>
 </div></header>
-<nav class="scroll" aria-label="構築編の章リンク"><a href="#b1s">B-1 ① 種類の列</a><a href="#b2s">B-2 ② 資料</a><a href="#b3s">B-3 ③ AI ログ</a><a href="#b4s">B-4 いまの中身と検索</a><a href="#b5s">B-5 見つかった課題</a><a href="#b6s">B-6 変えたファイル</a><a href="#b7s">B-7 次の手順</a></nav>
+<nav class="scroll" aria-label="構築編の章リンク"><a href="#b1s">B-1 ① 種類の列</a><a href="#b2s">B-2 ② 資料</a><a href="#b3s">B-3 ③ AI ログ</a><a href="#b4s">B-4 又聞き対策</a><a href="#b5s">B-5 ④ Gmail</a><a href="#b6s">B-6 ⑦ Gemini と接続</a><a href="#b7s">B-7 中身と変えたファイル</a><a href="#b8s">B-8 次の手順</a></nav>
 
 <section id="b1s" class="band chap"><div class="wrap">
 <span class="no">B-1</span><h2>① 記録に「種類」の列を足す</h2><p class="one">会議・メール・AI ログ・資料を同じ表に入れ、検索のときに種類で絞れるようにしました。</p>
@@ -1864,27 +1865,8 @@ DB: conversations = 50 / chunks = 2009</code></pre></div>
 </div></section>
 
 <section id="b4s" class="band chap" style="background:var(--soft)"><div class="wrap">
-<span class="no">B-4</span><h2>いまのハブの中身と、検索の確認</h2><p class="one">3種類が1つのハブに入り、質問に合った種類の記録が上位に出ています。</p>
-<div class="tw"><table class="stack"><thead><tr><th>種類</th><th>件数</th><th>断片</th><th>中身</th></tr></thead><tbody>
-<tr><td>会議</td><td>11</td><td>1014</td><td>PLAUD の録音（2026-11-18〜12-02）</td></tr>
-<tr><td>資料</td><td>5</td><td>200</td><td>登壇資料4本（2025-11〜2026-11）、会社紹介（2026-12-01）</td></tr>
-<tr><td>AI ログ</td><td>34</td><td>795</td><td>Claude Code での作業（2026-06〜12）</td></tr>
-<tr><td>合計</td><td>50</td><td>2009</td><td></td></tr>
-</tbody></table></div>
-<div class="tw" style="margin-top:14px"><table class="stack"><thead><tr><th>質問</th><th>1位に出た記録</th><th>種類</th></tr></thead><tbody>
-<tr><td>AI駆動経営の3つの要素は？</td><td>【登壇用】AI駆動経営（2026-11-12）</td><td>資料</td></tr>
-<tr><td>協業パートナー</td><td>会社紹介（2026-12-01）。上位3件すべて</td><td>資料</td></tr>
-<tr><td>エンジニアのキャリア 越境力（kind=登壇資料）</td><td>生成AI時代のキャリア戦略（2026-07-26）</td><td>資料</td></tr>
-<tr><td>Notion の MCP をどう設定した？</td><td>NotionのMPCと接続設定（2026-06-27）</td><td>AI ログ</td></tr>
-<tr><td>ハーネスエンジニアリングとは</td><td>ハーネスエンジニアリング ハンズオン（2026-11-29）</td><td>AI ログ</td></tr>
-<tr><td>Voyage AI のカード登録（kind=AIログ）</td><td>このハブの構築作業（2026-12-02）</td><td>AI ログ</td></tr>
-<tr><td>AI人材の育成について話した会議は？</td><td><b>以前ハブに同じ質問をしたときの AI ログ</b>（元の会議はその下）</td><td>AI ログ ⚠</td></tr>
-</tbody></table></div>
-</div></section>
-
-<section id="b5s" class="band chap"><div class="wrap">
-<span class="no">B-5</span><h2>見つかった課題：又聞きの記録が上に来る</h2><p class="one">AI ログには「ハブが答えた内容」も入るため、ハブを使うほど同じ話の写しが増え、元の記録より上に出てしまいます。</p>
-<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="会議の記録をハブが答え、その答えが AI ログとしてハブに戻り、次の検索で元の記録より上に来る循環の図">
+<span class="no">B-4</span><h2>課題と対策：又聞きの記録が上に来る</h2><p class="one">AI ログには「ハブが答えた内容」も入るため、ハブを使うほど同じ話の写しが増え、元の記録より上に出てしまう。ハブを使ったやり取りを取り込まないことで止めました。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="会議の記録をハブが答え、その答えが AI ログとしてハブに戻り、次の検索で元の記録より上に来る循環の図。③の取り込みの段階で止める">
 <defs><marker id="b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a4b00"/></marker></defs>
 <g font-size="14" text-anchor="middle">
 <rect x="20" y="80" width="170" height="70" rx="10" fill="#0b2f7a"/><text x="105" y="108" font-weight="700" fill="#fff">元の記録</text><text x="105" y="130" font-size="12" fill="#dbe7ff">11-18 交流会（会議）</text>
@@ -1892,47 +1874,135 @@ DB: conversations = 50 / chunks = 2009</code></pre></div>
 <rect x="520" y="20" width="190" height="66" rx="10" fill="#fff" stroke="#1d5bd8"/><text x="615" y="46" font-weight="700" fill="#0b2f7a">② Claude が答える</text><text x="615" y="68" font-size="12" fill="#4a4f5c">会議の要点を書き写す</text>
 <rect x="520" y="146" width="190" height="66" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="615" y="172" font-weight="700" fill="#8a4b00">③ AI ログとして取り込み</text><text x="615" y="194" font-size="12" fill="#8a4b00">質問と答えが短くまとまっている</text>
 <rect x="260" y="146" width="190" height="66" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="355" y="172" font-weight="700" fill="#8a4b00">④ 次の同じ質問で</text><text x="355" y="194" font-size="12" fill="#8a4b00">写しが元の記録より上に</text>
-<text x="815" y="110" font-size="13" fill="#4a4f5c">毎日取り込むと</text><text x="815" y="130" font-size="13" fill="#4a4f5c">写しが増え続ける</text>
+<rect x="740" y="140" width="170" height="78" rx="10" fill="#0b2f7a"/><text x="825" y="166" font-weight="700" fill="#fff">対策（案1）</text><text x="825" y="186" font-size="12" fill="#dbe7ff">③でハブを使った</text><text x="825" y="204" font-size="12" fill="#dbe7ff">やり取りを除く</text>
 </g>
 <g stroke="#1d5bd8" stroke-width="2" fill="none" marker-end="url(#b4)"><path d="M190 100L258 60" stroke="#1d5bd8"/><path d="M450 53H518" stroke="#1d5bd8"/><path d="M615 86V144" stroke="#8a4b00"/><path d="M520 179H452" stroke="#8a4b00"/><path d="M260 179L192 140" stroke="#8a4b00" class="flow"/></g>
-</svg><div class="cap">質問の言葉と答えがそのまま並ぶため、キーワードでも意味でも「写し」のほうが近く見えます。2026-12-05 の検索で実際に起きました。</div></div>
+<g stroke="#0b2f7a" stroke-width="3"><path d="M712 179H738"/><path d="M718 172L732 186M732 172L718 186"/></g>
+</svg><div class="cap">質問の言葉と答えがそのまま並ぶため、キーワードでも意味でも「写し」のほうが近く見えていました。2026-12-05 の検索で実際に起き、同じ日に直しました。</div></div>
 <div class="grid3">
-<div class="card"><h4>案1：写しを取り込まない（おすすめ）</h4><p>AI ログを抜き出すとき、Claude の返答のうちハブの検索結果を引用した部分を除きます。根本から止める方法です。</p></div>
-<div class="card"><h4>案2：順位を調整する</h4><p>AI ログの点数を少し下げ、会議・資料などの一次情報を優先します。写しは残るので補助的な方法です。</p></div>
-<div class="card"><h4>案3：AI への説明で補う</h4><p>「会議の内容は kind=会議 で探す」と server.py の説明に書き足します。案1と組み合わせるのがよい方法です。</p></div>
+<div class="card dark"><h4>案1：写しを取り込まない（採用）</h4><p>AI ログを抜き出すとき、Claude がハブの道具（名前が「mcp__hub__」で始まるもの）を使って答えたやり取りは、依頼と返答をまとめて除きます。ハブへの質問だけのセッションは丸ごと外れます。</p></div>
+<div class="card"><h4>案2：順位を調整する（不採用）</h4><p>AI ログの点数を下げる方法。写しは残り続けるので、根本の対策にはならないと判断しました。</p></div>
+<div class="card dark"><h4>案3：AI への説明で補う（採用）</h4><p>server.py の説明に「会議の発言は kind=会議 で探す」「AI ログに同じ内容があれば、会議・資料・メールを出所として引用する」と書き足しました。</p></div>
 </div>
-<div class="card warn" style="margin-top:14px"><h4>もう1つの注意：作業中のセッション</h4><p>取り込み済みのセッションは次から飛ばすため、取り込んだ後に続いた会話は追加されません。毎日化（⑥）のときに「更新されたセッションは入れ直す」形にします。</p></div>
+<div class="tw" style="margin-top:14px"><table class="stack"><thead><tr><th>確かめたこと</th><th>結果</th></tr></thead><tbody>
+<tr><td>「AI人材の育成について話した会議は？」</td><td>元の会議（2026-11-18）が1位に戻った</td></tr>
+<tr><td>AI ログの件数</td><td>34 → 33（ハブへの質問だけだったセッションが1つ外れた）</td></tr>
+<tr><td>ほかの質問</td><td>対策の前後で同じ質問を比べ、順位は変わらず</td></tr>
+</tbody></table></div>
+<div class="card" style="margin-top:14px"><h4>あわせて直したこと：中身が変わった記録の入れ直し</h4><p>これまでは「取り込み済みなら飛ばす」だけだったので、続きの会話や除外の変更が反映されませんでした。取り込むときに保存済みの断片と比べ、同じなら skip、違えば古い記録を外して入れ直し、中身が空になったら外すようにしました（<code>ingest.py</code> の <code>add()</code>）。</p></div>
+</div></section>
+
+<section id="b5s" class="band chap"><div class="wrap">
+<span class="no">B-5</span><h2>④ Gmail を入れる（1か月分）</h2><p class="one">送ったメールは約270スレッド。大半は宛名だけ違う一斉送信だったので、ルールを決めて「個別のやり取り」だけを入れました。</p>
+<div class="fig"><svg viewBox="0 0 920 270" role="img" aria-label="送信済みメール約273スレッドから、一斉送信やパスワード通知を除いて72スレッドを残し、引用と署名を落として本文を約22万字にし、476断片としてハブに入れる流れ">
+<defs><marker id="b5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="40" width="160" height="110" rx="10" fill="#f6f8fc" stroke="#a9b0bd"/><text x="90" y="70" font-weight="700" fill="#4a4f5c">送信済みメール</text><text x="90" y="92" font-size="12" fill="#4a4f5c">2026-11-05〜12-05</text><text x="90" y="124" font-weight="700" fill="#4a4f5c">約273スレッド</text>
+<rect x="210" y="20" width="220" height="150" rx="10" fill="#eef4ff" stroke="#4f86ee"/><text x="320" y="46" font-weight="700" fill="#0b2f7a">取り込むものを選ぶ</text>
+<text x="320" y="72" font-size="12" fill="#0b2f7a">✓ 個別のやり取り（約50）</text><text x="320" y="92" font-size="12" fill="#0b2f7a">✓ 返信が来た一斉送信（22）</text><text x="320" y="116" font-size="12" fill="#4a4f5c">✗ 返信のない一斉送信（約200）</text><text x="320" y="136" font-size="12" fill="#4a4f5c">✗ パスワード通知（自動）</text><text x="320" y="156" font-size="12" fill="#4a4f5c">✗ 請求書（2）</text>
+<rect x="470" y="40" width="150" height="110" rx="10" fill="#fff" stroke="#1d5bd8"/><text x="545" y="68" font-weight="700" fill="#0b2f7a">inbox/mail/</text><text x="545" y="92" font-size="12" fill="#4a4f5c">取得したままの</text><text x="545" y="110" font-size="12" fill="#4a4f5c">スレッドを保存</text><text x="545" y="132" font-weight="700" fill="#0b2f7a">72スレッド</text>
+<rect x="660" y="30" width="140" height="130" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="730" y="56" font-weight="700" fill="#8a4b00">load_gmail()</text><text x="730" y="80" font-size="12" fill="#8a4b00">引用・署名を落とす</text><text x="730" y="100" font-size="12" fill="#8a4b00">自動の定型文を落とす</text><text x="730" y="120" font-size="12" fill="#8a4b00">パスワードを伏せる</text><text x="730" y="142" font-size="12" fill="#8a4b00">1スレッド＝1記録</text>
+<rect x="830" y="55" width="80" height="80" rx="10" fill="#0b2f7a"/><text x="870" y="90" font-weight="700" fill="#fff">hub.db</text><text x="870" y="112" font-size="12" fill="#dbe7ff">476断片</text>
+</g>
+<g stroke="#1d5bd8" stroke-width="2" marker-end="url(#b5)"><path d="M170 95H208"/><path d="M430 95H468"/><path d="M620 95H658"/><path d="M800 95H828" class="flow"/></g>
+<g font-size="13" text-anchor="middle" fill="#1d5bd8" font-weight="700"><text x="320" y="210">件数と件名の一覧を見て、ルールを決めてから取り込む</text><text x="730" y="210">本文 約350万字 → 約22万字</text></g>
+<text x="460" y="250" font-size="12" fill="#4a4f5c" text-anchor="middle">相手からの返信も同じスレッドに入れる。11-05 より前に始まったやり取りは、最初のメールの日付で入る</text>
+</svg><div class="cap">保存するのは Gmail から取得したままのデータで、整えるのは取り込むとき（ingest.py）。整え方を変えても、取り込み直すだけで済みます。</div></div>
+<div class="tw"><table class="stack"><thead><tr><th>決めたルール</th><th>理由</th></tr></thead><tbody>
+<tr><td>一斉送信は入れない（返信が来たものだけ残す）</td><td>同じ文面が200件入ると、検索結果がそれで埋まる。返信には相手ごとの中身がある</td></tr>
+<tr><td>パスワード通知は入れない</td><td>添付ファイルの解除用に自動で送られるメールで、中身がない</td></tr>
+<tr><td>請求書は入れない</td><td>お金のやり取りはハブで探す必要が薄い</td></tr>
+<tr><td>引用・署名・自動の定型文を落とす</td><td>返信のたびに前のメールが丸ごと付くので、残すと同じ文が何十回も入る</td></tr>
+<tr><td>パスワードと会議 URL の pwd は伏せ字</td><td>「パスワード：…」の行や Zoom の URL に入っているため</td></tr>
+<tr><td>自分のアドレスは .env に書く</td><td>「自分」と見分けるのに使う。コードには書かない（<code>HUB_MY_EMAILS</code>）</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h4>落としたもの（例）</h4><p>「From: … Sent: …」以下の引用、「2026年8月28日(金) 9:03 …:」以下の引用、行頭が「&gt;」の行、区切り線から下の連絡先、添付ファイル分離サービスの案内文と URL、本文に埋め込まれた画像の名前。</p></div>
+<div class="card warn"><h4>取得の工夫</h4><p>72スレッドの本文は合計で数百万字あり、そのまま読むと作業の記録が溢れます。取得は補助エージェントに任せ、取得結果のファイルからスクリプトで直接保存しました。</p></div>
+</div>
+<div class="tw" style="margin-top:14px"><table class="stack"><thead><tr><th>検索の確認（種類＝メール）</th><th>1位に出た記録</th></tr></thead><tbody>
+<tr><td>ある協業の打診がどこまで進んだか</td><td>その打診のスレッド（2026-08〜11 の往復）</td></tr>
+<tr><td>研修のキックオフ後の進め方</td><td>「この後の進め方」のスレッドの手順と、先方の返信</td></tr>
+<tr><td>地域の経営者交流の企画</td><td>作戦会議の日程調整とリマインドのスレッド</td></tr>
+</tbody></table></div>
 </div></section>
 
 <section id="b6s" class="band chap" style="background:var(--soft)"><div class="wrap">
-<span class="no">B-6</span><h2>変えたファイル</h2><p class="one">新しく作ったのは1つ。あとは既存のファイルに足しただけです。</p>
-<div class="tw"><table class="stack"><thead><tr><th>ファイル</th><th>変更</th><th>段階</th></tr></thead><tbody>
+<span class="no">B-6</span><h2>⑦ Gemini とつなぐ（段階1：Mac の中）</h2><p class="one">ハブは MCP サーバーなので、Gemini CLI に登録するだけで同じハブを引けました。つまずいたのは Gemini 側のログインです。</p>
+<div class="fig"><svg viewBox="0 0 920 230" role="img" aria-label="Claude Code と Gemini CLI がそれぞれ同じ server.py を起動し、同じ hub.db を検索する図。検索結果はそれぞれの AI 会社に送られる">
+<defs><marker id="b6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5bd8"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="20" y="30" width="190" height="66" rx="10" fill="#fff" stroke="#1d5bd8"/><text x="115" y="58" font-weight="700" fill="#0b2f7a">Claude Code</text><text x="115" y="80" font-size="12" fill="#4a4f5c">.mcp.json で登録</text>
+<rect x="20" y="130" width="190" height="66" rx="10" fill="#fff" stroke="#1d5bd8"/><text x="115" y="158" font-weight="700" fill="#0b2f7a">Gemini CLI</text><text x="115" y="180" font-size="12" fill="#4a4f5c">gemini mcp add で登録</text>
+<rect x="320" y="70" width="210" height="86" rx="10" fill="#eef4ff" stroke="#4f86ee"/><text x="425" y="100" font-weight="700" fill="#0b2f7a">server.py（MCP）</text><text x="425" y="122" font-size="12" fill="#4a4f5c">search_hub / get_timeline</text><text x="425" y="140" font-size="12" fill="#4a4f5c">/ get_person</text>
+<rect x="600" y="70" width="130" height="86" rx="10" fill="#0b2f7a"/><text x="665" y="106" font-weight="700" fill="#fff">hub.db</text><text x="665" y="128" font-size="12" fill="#dbe7ff">1つだけ</text>
+<rect x="770" y="30" width="140" height="66" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="840" y="58" font-weight="700" fill="#8a4b00">Anthropic</text><text x="840" y="80" font-size="12" fill="#8a4b00">回答を作る</text>
+<rect x="770" y="130" width="140" height="66" rx="10" fill="#fff7ea" stroke="#f3d6ad"/><text x="840" y="158" font-weight="700" fill="#8a4b00">Google</text><text x="840" y="180" font-size="12" fill="#8a4b00">回答を作る</text>
+</g>
+<g stroke="#1d5bd8" stroke-width="2" fill="none" marker-end="url(#b6)"><path d="M210 63L318 98"/><path d="M210 163L318 128"/><path d="M530 113H598" class="flow"/></g>
+<g stroke="#8a4b00" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#b6)"><path d="M115 30C115 8 840 8 840 28"/><path d="M115 196C115 222 840 222 840 198"/></g>
+</svg><div class="cap">起動のしかた（stdio：AI アプリが server.py を子プロセスとして起動し、標準入出力で話す）は Claude Code と同じです。server.py は変えずに、登録するだけで2つ目の AI につながりました（直したのは、別のフォルダから起動されたときの DB と .env の場所だけ）。点線は、検索で見つかった部分が回答を作るためにそれぞれの AI 会社へ送られることを表します。</div></div>
+<div class="fig"><pre><code># 1. Gemini CLI を入れる（Node が必要）
+npm install -g @google/gemini-cli
+
+# 2. ハブを登録する（-s user：どのフォルダでも使える設定に入れる）
+gemini mcp add -s user hub \
+  /Users/…/conversation-hub-sample/.venv/bin/python \
+  /Users/…/conversation-hub-sample/server.py
+
+# 3. プロジェクトのフォルダで起動し、「Trust folder」を選ぶ → ログイン
+cd /Users/…/conversation-hub-sample && gemini
+
+# 4. つながったか確かめる（起動後に /mcp でも見られる）
+gemini mcp list
+✓ hub: …/.venv/bin/python …/server.py (stdio) - Connected</code></pre></div>
+<div class="tw"><table class="stack"><thead><tr><th>つまずき</th><th>原因</th><th>対処</th></tr></thead><tbody>
+<tr><td>hub が「Disabled」と出る</td><td>Gemini CLI の安全機能。信頼していないフォルダでは MCP サーバーを止める</td><td>プロジェクトのフォルダで起動し、そのフォルダだけを信頼する（ホームごと信頼するのは範囲が広い）</td></tr>
+<tr><td>ブラウザは「認証成功」なのに CLI は「Failed to sign in」</td><td>Google へのログインは通ったが、個人アカウントでの Gemini CLI 利用を Google が受け付けなくなっている（「Antigravity に移って」と表示）</td><td>Gemini API キーを発行して「Use Gemini API Key」でログイン。会社のアカウントなら Code Assist のライセンスとプロジェクト ID の指定が必要</td></tr>
+<tr><td>別のフォルダから起動すると空の DB を開く・鍵が読めない</td><td>.env の <code>HUB_DB_PATH=hub.db</code> が「起動したフォルダ」基準だった</td><td>DB のパスと .env を、プロジェクトのフォルダ基準で読むように修正（ingest.py・embed.py）</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card warn"><h4>データの行き先が1つ増える</h4><p>hub.db は Mac の中のままですが、検索で見つかったメールや会議の一部は、回答を作るために Google にも送られます。API キーが無料枠の場合は送った内容がサービス改善に使われることがあるので、本格的に使うなら有料枠にしておきます。</p></div>
+<div class="card"><h4>答え方のルール</h4><p>「日付と出所を付ける」「記録が無ければそう答える」は、ハブの説明文として Gemini にも届きます。守られないときは <code>~/.gemini/GEMINI.md</code> に同じルールを書き足します。</p></div>
+</div>
+</div></section>
+
+<section id="b7s" class="band chap"><div class="wrap">
+<span class="no">B-7</span><h2>いまのハブの中身と、変えたファイル</h2><p class="one">4種類・121件。新しく作ったファイルは1つで、あとは既存のファイルに足しただけです。</p>
+<div class="tw"><table class="stack"><thead><tr><th>種類</th><th>件数</th><th>断片</th><th>中身</th></tr></thead><tbody>
+<tr><td>会議</td><td>11</td><td>1014</td><td>PLAUD の録音（2026-11-18〜12-02）</td></tr>
+<tr><td>資料</td><td>5</td><td>200</td><td>登壇資料4本（2025-11〜2026-11）、会社紹介（2026-12-01）</td></tr>
+<tr><td>AI ログ</td><td>33</td><td>792</td><td>Claude Code での作業（2026-06〜12）。ハブを使ったやり取りは除く</td></tr>
+<tr><td>メール</td><td>72</td><td>476</td><td>Gmail の個別のやり取り（2026-11-05〜12-05 に送ったスレッド）</td></tr>
+<tr><td>合計</td><td>121</td><td>2482</td><td>キーワード索引・ベクトル索引とも 2482 で一致</td></tr>
+</tbody></table></div>
+<div class="tw" style="margin-top:14px"><table class="stack"><thead><tr><th>ファイル</th><th>変更</th><th>段階</th></tr></thead><tbody>
 <tr><td>schema.sql</td><td>記録の表に <code>kind</code>（種類）列</td><td>①</td></tr>
-<tr><td>ingest.py</td><td><code>_migrate()</code>（古い DB に列を足す）、<code>add()</code> に kind と pages、<code>load_slide()</code>・<code>load_slide_text()</code>・<code>load_record()</code>、資料フォルダを環境変数で指定</td><td>①②③</td></tr>
-<tr><td>server.py</td><td><code>search_hub</code>・<code>get_timeline</code> に kind 引数と種類の表示、AI への説明を更新</td><td>①</td></tr>
-<tr><td>collect_ailog.py（新規）</td><td>Claude Code のログから依頼と返答を抜き出し、伏せ字にして JSON に書き出す</td><td>③</td></tr>
+<tr><td>ingest.py</td><td><code>_migrate()</code>、<code>add()</code> に kind・pages と入れ直し（skip／入れ直し／外す）、<code>load_slide()</code>・<code>load_slide_text()</code>・<code>load_record()</code>・<code>load_gmail()</code>、DB と .env をプロジェクト基準で読む</td><td>①②③④⑦</td></tr>
+<tr><td>embed.py</td><td>.env をプロジェクト基準で読む</td><td>⑦</td></tr>
+<tr><td>server.py</td><td><code>search_hub</code>・<code>get_timeline</code> に kind 引数と種類の表示、AI への説明に「一次情報を出所にする」</td><td>①③</td></tr>
+<tr><td>collect_ailog.py（新規）</td><td>Claude Code のログから依頼と返答を抜き出し、伏せ字にして JSON に。ハブを使ったやり取りは除く</td><td>③</td></tr>
 <tr><td>requirements.txt</td><td><code>pypdf</code>・<code>python-pptx</code> を追加</td><td>②</td></tr>
-<tr><td>inbox/slides/・inbox/ailog/</td><td>原本の置き場所（Git には入らない）</td><td>②③</td></tr>
+<tr><td>.env.example</td><td><code>HUB_MY_EMAILS</code>（自分のメールアドレス）の欄</td><td>④</td></tr>
+<tr><td>inbox/slides/・ailog/・mail/</td><td>原本の置き場所（Git には入らない）</td><td>②③④</td></tr>
 </tbody></table></div>
 <div class="fig"><pre><code># いまの手順（すべてプロジェクトのフォルダで）
 .venv/bin/python collect_ailog.py              # AI ログを inbox/ailog/ に書き出す
 .venv/bin/python ingest.py inbox/ --dry-run    # 何が何断片になるか確かめる
-.venv/bin/python ingest.py inbox/              # 新しい分だけ取り込む
+.venv/bin/python ingest.py inbox/              # 新しい分・変わった分だけ取り込む
 
 # 種類で絞って検索を試す
-.venv/bin/python -c "import server; print(server.search_hub('協業パートナー', kind='登壇資料', limit=3))"</code></pre></div>
+.venv/bin/python -c "import server; print(server.search_hub('研修の進め方', kind='メール', limit=3))"</code></pre></div>
 </div></section>
 
-<section id="b7s" class="band chap"><div class="wrap">
-<span class="no">B-7</span><h2>次の手順</h2><p class="one">課題を直してから、メールを足し、採点して、毎日化に進みます。</p>
+<section id="b8s" class="band chap" style="background:var(--soft)"><div class="wrap">
+<span class="no">B-8</span><h2>次の手順</h2><p class="one">毎日の自動化は今回は見送り、精度の確認と、ネット越しの接続に進みます。</p>
 <div class="key">
-<div><b>1</b><span><strong>又聞きの記録への対応</strong>（案1＋案3）。完了の目安：「AI人材の会議は？」で元の会議が1位に戻る。</span></div>
-<div><b>2</b><span><strong>④ Gmail 1か月分</strong>。自分が送ったメールとその返信のスレッドを、件数と件名の一覧を確認してから取り込む。</span></div>
-<div><b>3</b><span><strong>⑤ テスト10問で採点</strong>。会議・資料・AI ログ・メールをまたぐ質問で、正しい記録が上位3件に入るか。</span></div>
-<div><b>4</b><span><strong>⑥ 毎日化</strong>。夜に AI ログの書き出しと取り込みを自動で動かす。更新されたセッションの入れ直しもここで。</span></div>
-<div><b>5</b><span><strong>⑦ 他の AI につなぐ（段階1）</strong>。Claude Desktop や Gemini CLI から同じハブを引く。</span></div>
+<div><b>1</b><span><strong>⑤ テスト10問で採点</strong>。会議・資料・AI ログ・メールをまたぐ質問で、正しい記録が上位3件に入るか。Claude と Gemini で同じ質問をして答えも比べる。</span></div>
+<div><b>2</b><span><strong>⑧ ネット越しにつなぐ（段階2）</strong>。ハブを HTTP で動かし、認証を付けて公開し、ChatGPT や Web・スマホの Claude から引く。</span></div>
+<div><b>3</b><span><strong>⑥ 毎日化（今回は見送り）</strong>。必要になったら、夜に AI ログの書き出しと取り込みを自動で動かす。Gmail の自動取得の方法もそのときに決める。</span></div>
 </div>
-<p class="src">出所：本プロジェクトの作業記録（2026-12-05）。出力は実際に実行したもの。会議・AI ログの本文、案件名などの固有情報は載せていません。この構築編は進行中のため、手順が進むたびに更新します。</p>
+<p class="src">出所：本プロジェクトの作業記録（2026-12-05）。出力は実際に実行したもの。会議・AI ログ・メールの本文、相手の名前、案件名などの固有情報は載せていません。この構築編は進行中のため、手順が進むたびに更新します。</p>
 </div></section>
 </div><!-- /stepbuild -->
 
