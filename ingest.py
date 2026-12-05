@@ -19,13 +19,16 @@ from pathlib import Path
 import sqlite_vec
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / ".env")   # どのフォルダから起動されてもプロジェクトの .env を読む
 HERE = Path(__file__).parent
 
 
 def connect(path: str | None = None) -> sqlite3.Connection:
     """DBに接続し、sqlite-vec を読み込み、schema.sql を適用する。"""
-    db = sqlite3.connect(path or os.getenv("HUB_DB_PATH", "hub.db"))
+    p = Path(path or os.getenv("HUB_DB_PATH", "hub.db"))
+    if not p.is_absolute():
+        p = HERE / p     # 相対パスはプロジェクトのフォルダ基準（別のツールから起動されても同じDBを開く）
+    db = sqlite3.connect(p)
     db.enable_load_extension(True)
     sqlite_vec.load(db)
     db.enable_load_extension(False)

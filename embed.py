@@ -6,10 +6,11 @@
 ▶ ハンズオン Step 1
 """
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / ".env")   # どのフォルダから起動されてもプロジェクトの .env を読む
 
 MODE = os.getenv("HUB_EMBED", "voyage")
 VOYAGE_MODEL = "voyage-3.5"           # 1024次元（schema.sql の float[1024] と一致）
