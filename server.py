@@ -32,6 +32,10 @@ mcp = MCPServer(
     name="hub",
     instructions=(
         "過去の会議・会話の記録（カンバセーションハブ）を検索する道具です。"
+        "記録の種類は 会議・メール・AIログ・登壇資料 で、kind で絞り込めます。"
+        "会議での発言や決まったことを聞かれたら kind=会議 で探してください。"
+        "AIログは Claude との作業の記録で、過去の回答の写しを含むことがあります。"
+        "同じ内容が会議・資料・メールにもあるときは、そちら（一次情報）を出所として引用してください。"
         "人物・会社・過去のやり取りに触れる前に search_hub を呼んでください。"
         "結果は日付と出所を付けて引用し、3か月より古い情報は「当時は」と明示してください。"
         "結果が無いときは「記録がありません」と答え、推測で補わないでください。"
@@ -39,6 +43,20 @@ mcp = MCPServer(
 )
 
 _db = None
+
+# 記録の種類（DB の値 → 表示名）。応用編で追加
+KIND_JA = {"meeting": "会議", "mail": "メール", "ailog": "AIログ", "slide": "登壇資料"}
+
+
+def _kind_code(kind: str) -> str:
+    """kind 引数を DB の値にそろえる。日本語（会議・メール…）でも英語（meeting…）でも受け付ける。"""
+    kind = (kind or "").strip()
+    if not kind:
+        return ""
+    for code, ja in KIND_JA.items():
+        if kind in (code, ja):
+            return code
+    raise ValueError(f"kind は {'・'.join(KIND_JA.values())} のどれかにしてください: {kind}")
 
 
 def db():
@@ -127,16 +145,22 @@ def _body(text: str) -> str:
 # ---- 道具 ----
 
 @mcp.tool()
-def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) -> str:
-    """過去の会議・会話を検索する。人・会社・過去の経緯に触れる前に必ず使う。
+def search_hub(query: str, since: str = "", person: str = "", kind: str = "", limit: int = 8) -> str:
+    """過去の会議・メール・AIとの作業ログ・登壇資料を検索する。人・会社・過去の経緯に触れる前に必ず使う。
 
     query: 探したい内容。固有名詞や要点の語を空白で区切ると精度が上がる（例: "採用 エンジニア 費用"）。
     since: この日付以降に絞る（YYYY-MM-DD）。
     person: 相手の名前で絞る（参加者欄か本文に含まれるもの）。
+    kind: 記録の種類で絞る（会議・メール・AIログ・登壇資料）。空なら全種類。
+          会議の内容を探すなら "会議"。AIログは作業の記録で、過去の回答の写しを含むことがある。
     limit: 返す件数（最大20）。
     """
     limit = max(1, min(int(limit), 20))
-    pool = CANDIDATES * (4 if since or person else 1)  # 絞り込むときは候補を多めに取る
+    try:
+        kind = _kind_code(kind)
+    except ValueError as e:
+        return str(e)
+    pool = CANDIDATES * (4 if since or person or kind else 1)  # 絞り込むときは候補を多めに取る
     kw = _keyword(query, pool)
     note = ""
     try:
@@ -154,7 +178,7 @@ def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) ->
     ids = sorted(score, key=score.get, reverse=True)
     marks = ",".join("?" * len(ids))
     rows = {r[0]: r for r in db().execute(
-        f"SELECT c.id, c.seq, c.text, v.id, v.source, v.title, v.happened, v.people, v.path"
+        f"SELECT c.id, c.seq, c.text, v.id, v.source, v.title, v.happened, v.people, v.path, v.kind"
         f" FROM chunks c JOIN conversations v ON v.id = c.conv_id WHERE c.id IN ({marks})", ids)}
 
     kw_set, vec_set = set(kw), set(vec)
@@ -163,7 +187,9 @@ def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) ->
         r = rows.get(cid)
         if not r:
             continue
-        _, seq, text, conv_id, source, title, happened, people, path = r
+        _, seq, text, conv_id, source, title, happened, people, path, rkind = r
+        if kind and rkind != kind:
+            continue
         if since and happened[:10] < since:
             continue
         if person and person not in (people or "") and person not in text:
@@ -178,7 +204,7 @@ def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) ->
         if len(body) > SNIPPET:
             body = body[:SNIPPET] + "…"
         out.append(f"[{len(out) + 1}] {happened[:10]} 『{title}』"
-                   f"（出所: {source} / 会話ID {conv_id} / 断片 {seq} / 一致: {how}）\n{body}")
+                   f"（種類: {KIND_JA.get(rkind, rkind)} / 出所: {source} / 会話ID {conv_id} / 断片 {seq} / 一致: {how}）\n{body}")
         if len(out) >= limit:
             break
     if not out:
@@ -187,22 +213,28 @@ def search_hub(query: str, since: str = "", person: str = "", limit: int = 8) ->
 
 
 @mcp.tool()
-def get_timeline(start: str, end: str) -> str:
-    """期間内の会話の一覧（日付・題名・相手）を返す。週次の振り返りに使う。
+def get_timeline(start: str, end: str, kind: str = "") -> str:
+    """期間内の記録の一覧（日付・種類・題名・相手）を返す。週次の振り返りに使う。
 
     start, end: YYYY-MM-DD（end の日も含む）。
+    kind: 記録の種類で絞る（会議・メール・AIログ・登壇資料）。空なら全種類。
     """
+    try:
+        kind = _kind_code(kind)
+    except ValueError as e:
+        return str(e)
     rows = db().execute(
-        "SELECT v.id, v.happened, v.title, v.source, v.people, count(c.id)"
+        "SELECT v.id, v.happened, v.title, v.source, v.people, v.kind, count(c.id)"
         " FROM conversations v LEFT JOIN chunks c ON c.conv_id = v.id"
-        " WHERE substr(v.happened, 1, 10) BETWEEN ? AND ?"
-        " GROUP BY v.id ORDER BY v.happened", (start, end)).fetchall()
+        " WHERE substr(v.happened, 1, 10) BETWEEN ? AND ? AND (? = '' OR v.kind = ?)"
+        " GROUP BY v.id ORDER BY v.happened", (start, end, kind, kind)).fetchall()
     if not rows:
         return f"{start}〜{end} の記録がありません。"
     lines = []
-    for cid, happened, title, source, people, n in rows:
+    for cid, happened, title, source, people, rkind, n in rows:
         who = "・".join(json.loads(people or "[]")) or "相手未登録"
-        lines.append(f"- {happened[:16].replace('T', ' ')} 『{title}』 {who}（{source} / 会話ID {cid} / {n}断片）")
+        lines.append(f"- {happened[:16].replace('T', ' ')} 〔{KIND_JA.get(rkind, rkind)}〕『{title}』 {who}"
+                     f"（{source} / 会話ID {cid} / {n}断片）")
     return f"{start}〜{end}: {len(rows)}件\n" + "\n".join(lines)
 
 

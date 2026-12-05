@@ -4,6 +4,9 @@ mcp[cli]
 sqlite-vec
 # .env の読み込み
 python-dotenv
+# 登壇資料（PDF・PPTX）の文字の取り出し（応用編）
+pypdf
+python-pptx
 
 # 方式A: 外部API（Voyage AI）
 voyageai

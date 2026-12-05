@@ -1,9 +1,11 @@
 -- Conversation Hub テーブル定義
 -- chunks / chunks_fts / chunks_vec は同じ rowid でそろえて登録する
 
--- 会話1件（会食1回、チャット1スレッド、会議1回）
+-- 記録1件（会議1回、メール1スレッド、AIとの作業1セッション、登壇資料1本）
+-- 名前は Step 1 からの互換のため conversations のまま
 CREATE TABLE IF NOT EXISTS conversations(
   id        INTEGER PRIMARY KEY,
+  kind      TEXT NOT NULL DEFAULT 'meeting',  -- 種類: meeting / mail / ailog / slide（応用編で追加）
   source    TEXT NOT NULL,      -- plaud / tldv / facebook / messenger / line ...
   ext_id    TEXT,               -- 元データ側のID（重複取り込み防止）
   title     TEXT,
