@@ -240,6 +240,92 @@ def load_record(path):
                 path=path, body=d["body"], summary=d.get("summary") or "")
 
 
+# ---- Gmail（応用編 ④）----------------------------------------------------
+# inbox/mail/<threadId>.json … Gmail のスレッドをそのまま保存したもの（get_thread の結果）
+MY_EMAILS = {e.strip().lower() for e in os.getenv("HUB_MY_EMAILS", "").split(",") if e.strip()}
+SKIP_SUBJECT = ("[パスワード通知]", "[Password]")          # 添付のパスワードを知らせる自動メール
+SKIP_SENDER = ("postmaster@", "mailer-daemon@", "no-reply@", "noreply@")
+QUOTE_LINE = re.compile(   # 行全体がこの形なら、ここから下は返信元の引用
+    r"^(On .+wrote:|20\d\d年\d{1,2}月\d{1,2}日.*\d{1,2}:\d{2}.*[:：]|20\d\d/\d{1,2}/\d{1,2}.*\d{1,2}:\d{2}.*[:：])$")
+QUOTE_HEAD = re.compile(   # この書き出しの行から下は引用（Outlook 形式など）
+    r"^(From:\s|差出人:\s|送信者:\s|-----\s*Original Message|-----\s*元のメッセージ|_{10,})")
+BOILERPLATE = [            # 添付ファイル分離サービスなどが自動で差し込む文
+    re.compile(r"[^\n]*添付ファイルはシステムにより分離.*?削除してください。", re.S),
+    re.compile(r"[^\n]*attachment to this email has been separated.*?forwarding the email\.", re.S),
+    re.compile(r"[^\n]*(DownloadCheck|eTransporter)[^\n]*"),   # 分離した添付のダウンロード用URL
+    re.compile(r"(?m)^\s*\[image: [^\]]*\]\s*$"),                 # 本文に埋め込まれた画像の名前
+]
+SEPARATOR = re.compile(r"^\s*([-=＝─━*＊_~〜◆■□]\s*){8,}\s*$")
+SIGN_HINT = re.compile(r"(TEL|Tel|tel|電話|〒|Mobile|携帯|https?://|@[\w.-]+\.\w+|株式会社|Co\.,\s*Ltd)")
+PASSWORD_LINE = re.compile(r"(?i)(パスワード|パスコード|passcode|password|PW)\s*[:：]\s*\S+")
+URL_SECRET = re.compile(r"(?i)([?&](?:pwd|passcode|token|key)=)[^\s&>]+")
+
+
+def _strip_mail(text: str) -> str:
+    """引用（返信元の本文）と署名を落とし、本人が書いた部分だけにする。"""
+    text = text.replace("\r\n", "\n")
+    for b in BOILERPLATE:
+        text = b.sub("", text)
+    lines = text.split("\n")
+    out = []
+    for ln in lines:
+        if QUOTE_LINE.match(ln.strip()) or QUOTE_HEAD.match(ln.strip()):
+            break                       # ここから下は返信元の引用
+        if ln.lstrip().startswith(">"):
+            continue
+        out.append(ln)
+    # 署名: 区切り線（または "-- "）から下が短く、連絡先らしい文字を含むなら切る
+    for i, ln in enumerate(out):
+        if SEPARATOR.match(ln) or ln.strip() == "--":
+            rest = "\n".join(out[i + 1:])
+            if len(out) - i <= 25 and SIGN_HINT.search(rest):
+                out = out[:i]
+                break
+    body = "\n".join(out)
+    body = PASSWORD_LINE.sub(lambda m: m.group(1) + "：［伏せ字］", body)
+    body = URL_SECRET.sub(lambda m: m.group(1) + "［伏せ字］", body)
+    return re.sub(r"\n{3,}", "\n\n", body).strip()
+
+
+def _jst(iso: str) -> str:
+    from datetime import timedelta, timezone
+    t = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=9)))
+    return t.strftime("%Y-%m-%dT%H:%M")
+
+
+def load_gmail(path):
+    """Gmail のスレッド1つ（返信を含む）を1記録にする。"""
+    d = json.loads(Path(path).read_text(encoding="utf8"))
+    names, people, parts, title, first = {}, [], [], "", ""
+    for m in d.get("messages", []):
+        for a in m.get("addressDisplayNames", []):
+            if a.get("displayName"):
+                names[a["emailAddress"].lower()] = a["displayName"]
+    for m in sorted(d.get("messages", []), key=lambda m: m.get("date", "")):
+        subj, sender = m.get("subject", ""), m.get("sender", "").lower()
+        if subj.startswith(SKIP_SUBJECT) or sender.startswith(SKIP_SENDER) or "DRAFT" in m.get("labelIds", []):
+            continue
+        text = _strip_mail(m.get("plaintextBody") or m.get("snippet") or "")
+        if not text:
+            continue
+        when = _jst(m["date"])
+        first = first or when
+        title = title or re.sub(r"^((re|fw|fwd)\s*[:：]\s*)+", "", subj, flags=re.I).strip()
+        who = names.get(sender, sender.split("@")[0])
+        if sender in MY_EMAILS:
+            who += "（自分）"
+        parts.append(f"[{when.replace('T', ' ')}] {who}: {text}")
+        for addr in [sender] + m.get("toRecipients", []) + m.get("ccRecipients", []):
+            addr = addr.lower()
+            if addr not in MY_EMAILS:
+                n = names.get(addr, addr.split("@")[0])
+                if n not in people:
+                    people.append(n)
+    return dict(kind="mail", source="gmail", ext_id=d["id"], title=title or "（件名なし）",
+                happened=first or "", people=people, companies=[], path=d.get("viewUrl", str(path)),
+                body="\n\n".join(parts))
+
+
 def load_cards(path):
     """inbox/cards/ の名刺CSVを people に登録する。"""
     # TODO(Step 3)
@@ -254,6 +340,7 @@ LOADERS = [
     ("slides", "*.pptx", load_slide),
     ("slides", "*.md", load_slide_text),
     ("ailog", "*.json", load_record),   # collect_ailog.py が書き出す
+    ("mail", "*.json", load_gmail),     # Gmail のスレッド（応用編 ④）
 ]
 
 # 入力元のフォルダを inbox の外に置きたいとき（例: Google ドライブの同期フォルダ）は環境変数で指定する
